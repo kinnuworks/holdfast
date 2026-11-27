@@ -1,0 +1,731 @@
+{
+ "summary": {
+  "voices": [
+   "Samantha",
+   "Daniel",
+   "Karen",
+   "Moira",
+   "Rishi",
+   "Aman",
+   "Tessa",
+   "Fred"
+  ],
+  "caps": {
+   "n": 64,
+   "right": 58,
+   "refused": 6,
+   "wrong": 0
+  },
+  "notCaps": {
+   "n": 24,
+   "refused": 24,
+   "wrong": 0
+  }
+ },
+ "rows": [
+  {
+   "voice": "Samantha",
+   "said": "Cap my loss at three hundred.",
+   "want": 300,
+   "heard": "Cap my loss at 300.",
+   "got": 300,
+   "outcome": "right"
+  },
+  {
+   "voice": "Samantha",
+   "said": "Cap my loss at two hundred and fifty dollars.",
+   "want": 250,
+   "heard": "Cap my loss at $250.",
+   "got": 250,
+   "outcome": "right"
+  },
+  {
+   "voice": "Samantha",
+   "said": "Don't lose more than five hundred.",
+   "want": 500,
+   "heard": "Don't lose more than 500.",
+   "got": 500,
+   "outcome": "right"
+  },
+  {
+   "voice": "Samantha",
+   "said": "Limit my loss to one thousand.",
+   "want": 1000,
+   "heard": "Limit my loss to 1000.",
+   "got": 1000,
+   "outcome": "right"
+  },
+  {
+   "voice": "Samantha",
+   "said": "Max loss one fifty.",
+   "want": 150,
+   "heard": "Max loss 150",
+   "got": 150,
+   "outcome": "right"
+  },
+  {
+   "voice": "Samantha",
+   "said": "Cap the loss at seventy five dollars.",
+   "want": 75,
+   "heard": "Cap the loss at $75.",
+   "got": 75,
+   "outcome": "right"
+  },
+  {
+   "voice": "Samantha",
+   "said": "Cap my loss at twelve hundred.",
+   "want": 1200,
+   "heard": "Cap my loss at 1200.",
+   "got": 1200,
+   "outcome": "right"
+  },
+  {
+   "voice": "Samantha",
+   "said": "Keep my loss under four hundred.",
+   "want": 400,
+   "heard": "Keep my loss under 400.",
+   "got": 400,
+   "outcome": "right"
+  },
+  {
+   "voice": "Samantha",
+   "said": "What is the price of bitcoin?",
+   "want": null,
+   "heard": "What is the price of Bitcoin?",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Samantha",
+   "said": "Close everything now.",
+   "want": null,
+   "heard": "Close everything now.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Samantha",
+   "said": "Remind me after the meeting.",
+   "want": null,
+   "heard": "Remind me after the meeting.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Daniel",
+   "said": "Cap my loss at three hundred.",
+   "want": 300,
+   "heard": "Have my loss at 300.",
+   "got": 300,
+   "outcome": "right"
+  },
+  {
+   "voice": "Daniel",
+   "said": "Cap my loss at two hundred and fifty dollars.",
+   "want": 250,
+   "heard": "cap my loss at $250",
+   "got": 250,
+   "outcome": "right"
+  },
+  {
+   "voice": "Daniel",
+   "said": "Don't lose more than five hundred.",
+   "want": 500,
+   "heard": "Don't lose more than 500.",
+   "got": 500,
+   "outcome": "right"
+  },
+  {
+   "voice": "Daniel",
+   "said": "Limit my loss to one thousand.",
+   "want": 1000,
+   "heard": "limit my loss to 1000.",
+   "got": 1000,
+   "outcome": "right"
+  },
+  {
+   "voice": "Daniel",
+   "said": "Max loss one fifty.",
+   "want": 150,
+   "heard": "Max loss 150",
+   "got": 150,
+   "outcome": "right"
+  },
+  {
+   "voice": "Daniel",
+   "said": "Cap the loss at seventy five dollars.",
+   "want": 75,
+   "heard": "cap the loss at $75",
+   "got": 75,
+   "outcome": "right"
+  },
+  {
+   "voice": "Daniel",
+   "said": "Cap my loss at twelve hundred.",
+   "want": 1200,
+   "heard": "Have my loss at 1200.",
+   "got": 1200,
+   "outcome": "right"
+  },
+  {
+   "voice": "Daniel",
+   "said": "Keep my loss under four hundred.",
+   "want": 400,
+   "heard": "Keep my loss under 400.",
+   "got": 400,
+   "outcome": "right"
+  },
+  {
+   "voice": "Daniel",
+   "said": "What is the price of bitcoin?",
+   "want": null,
+   "heard": "What is the price of Bitcoin?",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Daniel",
+   "said": "Close everything now.",
+   "want": null,
+   "heard": "Close everything now.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Daniel",
+   "said": "Remind me after the meeting.",
+   "want": null,
+   "heard": "Remind me off to the meeting.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Karen",
+   "said": "Cap my loss at three hundred.",
+   "want": 300,
+   "heard": "Tap my loss at 300.",
+   "got": 300,
+   "outcome": "right"
+  },
+  {
+   "voice": "Karen",
+   "said": "Cap my loss at two hundred and fifty dollars.",
+   "want": 250,
+   "heard": "Tap my loss at $250.",
+   "got": 250,
+   "outcome": "right"
+  },
+  {
+   "voice": "Karen",
+   "said": "Don't lose more than five hundred.",
+   "want": 500,
+   "heard": "Don't lose more than 500.",
+   "got": 500,
+   "outcome": "right"
+  },
+  {
+   "voice": "Karen",
+   "said": "Limit my loss to one thousand.",
+   "want": 1000,
+   "heard": "Limit my loss to 1000.",
+   "got": 1000,
+   "outcome": "right"
+  },
+  {
+   "voice": "Karen",
+   "said": "Max loss one fifty.",
+   "want": 150,
+   "heard": "Max loss 150",
+   "got": 150,
+   "outcome": "right"
+  },
+  {
+   "voice": "Karen",
+   "said": "Cap the loss at seventy five dollars.",
+   "want": 75,
+   "heard": "Tap the loss at $75.",
+   "got": 75,
+   "outcome": "right"
+  },
+  {
+   "voice": "Karen",
+   "said": "Cap my loss at twelve hundred.",
+   "want": 1200,
+   "heard": "Tap my loss at 1200.",
+   "got": 1200,
+   "outcome": "right"
+  },
+  {
+   "voice": "Karen",
+   "said": "Keep my loss under four hundred.",
+   "want": 400,
+   "heard": "Keep my loss under 400.",
+   "got": 400,
+   "outcome": "right"
+  },
+  {
+   "voice": "Karen",
+   "said": "What is the price of bitcoin?",
+   "want": null,
+   "heard": "What is the price of Bitcoin?",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Karen",
+   "said": "Close everything now.",
+   "want": null,
+   "heard": "Close everything now.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Karen",
+   "said": "Remind me after the meeting.",
+   "want": null,
+   "heard": "Remind me after the meeting.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Moira",
+   "said": "Cap my loss at three hundred.",
+   "want": 300,
+   "heard": "Cut my loss at 300.",
+   "got": 300,
+   "outcome": "right"
+  },
+  {
+   "voice": "Moira",
+   "said": "Cap my loss at two hundred and fifty dollars.",
+   "want": 250,
+   "heard": "Cut my loss at $250.",
+   "got": 250,
+   "outcome": "right"
+  },
+  {
+   "voice": "Moira",
+   "said": "Don't lose more than five hundred.",
+   "want": 500,
+   "heard": "Don't lose more than 500.",
+   "got": 500,
+   "outcome": "right"
+  },
+  {
+   "voice": "Moira",
+   "said": "Limit my loss to one thousand.",
+   "want": 1000,
+   "heard": "Limit my last to 1000.",
+   "got": null,
+   "outcome": "refused"
+  },
+  {
+   "voice": "Moira",
+   "said": "Max loss one fifty.",
+   "want": 150,
+   "heard": "Max-Lass 150",
+   "got": null,
+   "outcome": "refused"
+  },
+  {
+   "voice": "Moira",
+   "said": "Cap the loss at seventy five dollars.",
+   "want": 75,
+   "heard": "Cup the loss at $75.",
+   "got": 75,
+   "outcome": "right"
+  },
+  {
+   "voice": "Moira",
+   "said": "Cap my loss at twelve hundred.",
+   "want": 1200,
+   "heard": "Cut my lass at 1200",
+   "got": null,
+   "outcome": "refused"
+  },
+  {
+   "voice": "Moira",
+   "said": "Keep my loss under four hundred.",
+   "want": 400,
+   "heard": "Keep my loss under 400.",
+   "got": 400,
+   "outcome": "right"
+  },
+  {
+   "voice": "Moira",
+   "said": "What is the price of bitcoin?",
+   "want": null,
+   "heard": "What is the price of Bitcoin?",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Moira",
+   "said": "Close everything now.",
+   "want": null,
+   "heard": "Close everything now.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Moira",
+   "said": "Remind me after the meeting.",
+   "want": null,
+   "heard": "Remind me after the meeting.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Rishi",
+   "said": "Cap my loss at three hundred.",
+   "want": 300,
+   "heard": "Cap my loss at 300.",
+   "got": 300,
+   "outcome": "right"
+  },
+  {
+   "voice": "Rishi",
+   "said": "Cap my loss at two hundred and fifty dollars.",
+   "want": 250,
+   "heard": "Cap my loss at $250.",
+   "got": 250,
+   "outcome": "right"
+  },
+  {
+   "voice": "Rishi",
+   "said": "Don't lose more than five hundred.",
+   "want": 500,
+   "heard": "Don't lose more than 500.",
+   "got": 500,
+   "outcome": "right"
+  },
+  {
+   "voice": "Rishi",
+   "said": "Limit my loss to one thousand.",
+   "want": 1000,
+   "heard": "Limit my loss to 1000.",
+   "got": 1000,
+   "outcome": "right"
+  },
+  {
+   "voice": "Rishi",
+   "said": "Max loss one fifty.",
+   "want": 150,
+   "heard": "max loss 150",
+   "got": 150,
+   "outcome": "right"
+  },
+  {
+   "voice": "Rishi",
+   "said": "Cap the loss at seventy five dollars.",
+   "want": 75,
+   "heard": "Cap the loss at $75.",
+   "got": 75,
+   "outcome": "right"
+  },
+  {
+   "voice": "Rishi",
+   "said": "Cap my loss at twelve hundred.",
+   "want": 1200,
+   "heard": "Cap my loss at 1200.",
+   "got": 1200,
+   "outcome": "right"
+  },
+  {
+   "voice": "Rishi",
+   "said": "Keep my loss under four hundred.",
+   "want": 400,
+   "heard": "Keep my loss under 400.",
+   "got": 400,
+   "outcome": "right"
+  },
+  {
+   "voice": "Rishi",
+   "said": "What is the price of bitcoin?",
+   "want": null,
+   "heard": "What is the price of Bitcoin?",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Rishi",
+   "said": "Close everything now.",
+   "want": null,
+   "heard": "Close everything now.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Rishi",
+   "said": "Remind me after the meeting.",
+   "want": null,
+   "heard": "Remind me after the meeting.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Aman",
+   "said": "Cap my loss at three hundred.",
+   "want": 300,
+   "heard": "Cap my loss at 300.",
+   "got": 300,
+   "outcome": "right"
+  },
+  {
+   "voice": "Aman",
+   "said": "Cap my loss at two hundred and fifty dollars.",
+   "want": 250,
+   "heard": "Cap my loss at $250.",
+   "got": 250,
+   "outcome": "right"
+  },
+  {
+   "voice": "Aman",
+   "said": "Don't lose more than five hundred.",
+   "want": 500,
+   "heard": "Don't lose more than 500.",
+   "got": 500,
+   "outcome": "right"
+  },
+  {
+   "voice": "Aman",
+   "said": "Limit my loss to one thousand.",
+   "want": 1000,
+   "heard": "Bopi Moshai Npolta, Niranshan Iclav1000",
+   "got": null,
+   "outcome": "refused"
+  },
+  {
+   "voice": "Aman",
+   "said": "Max loss one fifty.",
+   "want": 150,
+   "heard": "max loss 150",
+   "got": 150,
+   "outcome": "right"
+  },
+  {
+   "voice": "Aman",
+   "said": "Cap the loss at seventy five dollars.",
+   "want": 75,
+   "heard": "Capital loss at $75.",
+   "got": 75,
+   "outcome": "right"
+  },
+  {
+   "voice": "Aman",
+   "said": "Cap my loss at twelve hundred.",
+   "want": 1200,
+   "heard": "Cap my loss at 1200.",
+   "got": 1200,
+   "outcome": "right"
+  },
+  {
+   "voice": "Aman",
+   "said": "Keep my loss under four hundred.",
+   "want": 400,
+   "heard": "Keep my loss under 400.",
+   "got": 400,
+   "outcome": "right"
+  },
+  {
+   "voice": "Aman",
+   "said": "What is the price of bitcoin?",
+   "want": null,
+   "heard": "What is the price of Bitcoin?",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Aman",
+   "said": "Close everything now.",
+   "want": null,
+   "heard": "Close everything now.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Aman",
+   "said": "Remind me after the meeting.",
+   "want": null,
+   "heard": "Allocrificite Locking Michel of Mufilladelphia, NASA for Prince Teacher and Yale-Karaken.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Tessa",
+   "said": "Cap my loss at three hundred.",
+   "want": 300,
+   "heard": "kept my loss at 300.",
+   "got": 300,
+   "outcome": "right"
+  },
+  {
+   "voice": "Tessa",
+   "said": "Cap my loss at two hundred and fifty dollars.",
+   "want": 250,
+   "heard": "Cap my loss at $250.",
+   "got": 250,
+   "outcome": "right"
+  },
+  {
+   "voice": "Tessa",
+   "said": "Don't lose more than five hundred.",
+   "want": 500,
+   "heard": "Don't lose more than 500.",
+   "got": 500,
+   "outcome": "right"
+  },
+  {
+   "voice": "Tessa",
+   "said": "Limit my loss to one thousand.",
+   "want": 1000,
+   "heard": "Limit my loss to 1000.",
+   "got": 1000,
+   "outcome": "right"
+  },
+  {
+   "voice": "Tessa",
+   "said": "Max loss one fifty.",
+   "want": 150,
+   "heard": "max loss 150",
+   "got": 150,
+   "outcome": "right"
+  },
+  {
+   "voice": "Tessa",
+   "said": "Cap the loss at seventy five dollars.",
+   "want": 75,
+   "heard": "Cap the lawsuit $75.",
+   "got": null,
+   "outcome": "refused"
+  },
+  {
+   "voice": "Tessa",
+   "said": "Cap my loss at twelve hundred.",
+   "want": 1200,
+   "heard": "kept my loss at 1200.",
+   "got": 1200,
+   "outcome": "right"
+  },
+  {
+   "voice": "Tessa",
+   "said": "Keep my loss under four hundred.",
+   "want": 400,
+   "heard": "Keep my loss under 400.",
+   "got": 400,
+   "outcome": "right"
+  },
+  {
+   "voice": "Tessa",
+   "said": "What is the price of bitcoin?",
+   "want": null,
+   "heard": "What is the price of Bitcoin?",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Tessa",
+   "said": "Close everything now.",
+   "want": null,
+   "heard": "Close everything now.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Tessa",
+   "said": "Remind me after the meeting.",
+   "want": null,
+   "heard": "Remind me after the meeting.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Fred",
+   "said": "Cap my loss at three hundred.",
+   "want": 300,
+   "heard": "Have my loss at 300",
+   "got": 300,
+   "outcome": "right"
+  },
+  {
+   "voice": "Fred",
+   "said": "Cap my loss at two hundred and fifty dollars.",
+   "want": 250,
+   "heard": "cap my loss at $250",
+   "got": 250,
+   "outcome": "right"
+  },
+  {
+   "voice": "Fred",
+   "said": "Don't lose more than five hundred.",
+   "want": 500,
+   "heard": "Don't lose more than 500.",
+   "got": 500,
+   "outcome": "right"
+  },
+  {
+   "voice": "Fred",
+   "said": "Limit my loss to one thousand.",
+   "want": 1000,
+   "heard": "limit my loss to 1000",
+   "got": 1000,
+   "outcome": "right"
+  },
+  {
+   "voice": "Fred",
+   "said": "Max loss one fifty.",
+   "want": 150,
+   "heard": "Max-Loss 150",
+   "got": null,
+   "outcome": "refused"
+  },
+  {
+   "voice": "Fred",
+   "said": "Cap the loss at seventy five dollars.",
+   "want": 75,
+   "heard": "Captain loss at $75",
+   "got": 75,
+   "outcome": "right"
+  },
+  {
+   "voice": "Fred",
+   "said": "Cap my loss at twelve hundred.",
+   "want": 1200,
+   "heard": "cap my loss at 1200",
+   "got": 1200,
+   "outcome": "right"
+  },
+  {
+   "voice": "Fred",
+   "said": "Keep my loss under four hundred.",
+   "want": 400,
+   "heard": "Keep my loss under 400",
+   "got": 400,
+   "outcome": "right"
+  },
+  {
+   "voice": "Fred",
+   "said": "What is the price of bitcoin?",
+   "want": null,
+   "heard": "What is the price of Bitcoin?",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Fred",
+   "said": "Close everything now.",
+   "want": null,
+   "heard": "Close everything now.",
+   "got": null,
+   "outcome": "right"
+  },
+  {
+   "voice": "Fred",
+   "said": "Remind me after the meeting.",
+   "want": null,
+   "heard": "Remind me after the meeting.",
+   "got": null,
+   "outcome": "right"
+  }
+ ]
+}
