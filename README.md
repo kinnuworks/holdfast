@@ -112,6 +112,7 @@ Limits, in numbers: zero real users; the warning's hit rate is 86.0% to 88.3% at
 - Everything runs on Binance's demo exchange with demo money, never a live account.
 - Only Binance USDⓈ-M futures in one-way mode. Hedge mode, spot and other exchanges aren't supported yet.
 - It hasn't run on physical G2 glasses yet, only in the official simulator.
+- A stop at the very edge of liquidation can lose to a one-minute crash (back-test: 93 of 175 meeting liquidations reached both prices in the same minute); a cap well under the margin is what protects.
 
 ## Packaged build
 `npm run pack -w app` builds the glasses app and packs it as `holdfast.ehpk` for the Even app. The packaged app talks to the live server above and pairs itself with the public demo account. A built copy is attached to the GitHub release.
