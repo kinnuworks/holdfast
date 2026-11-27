@@ -1,10 +1,16 @@
 // Speech to text on our own server: a small Whisper model run with ONNX on the CPU, so no
 // audio leaves the server and no speech key is needed. The model loads once, on first use.
+import { existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { env, pipeline } from '@huggingface/transformers'
 
-const MODEL = process.env.WHISPER_MODEL ?? 'Xenova/whisper-base.en'
-// The package folder can be read-only in a container; keep downloaded model files in a writable place.
-env.cacheDir = process.env.WHISPER_CACHE ?? '/tmp/holdfast-models'
+const MODEL = 'Xenova/whisper-base.en'
+// scripts/fetch-model.mjs puts the model in server/models at build time; load it from there only.
+const MODELS = join(dirname(fileURLToPath(import.meta.url)), '..', 'models')
+env.localModelPath = MODELS
+env.allowRemoteModels = false
+if (!existsSync(join(MODELS, MODEL, 'onnx'))) console.error(`speech model files missing in ${MODELS}: run node scripts/fetch-model.mjs`)
 
 type Asr = (audio: Float32Array, opts?: Record<string, unknown>) => Promise<{ text: string } | { text: string }[]>
 let asr: Promise<Asr> | null = null

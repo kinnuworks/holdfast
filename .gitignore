@@ -12,3 +12,4 @@ playwright-report/
 evidence/data/*USDT-*.json
 evidence/results/backtest-rows.json
 __pycache__/
+server/models/
