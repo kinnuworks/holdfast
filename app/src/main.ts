@@ -16,7 +16,7 @@ async function findBridge() {
   if (new URLSearchParams(location.search).has('preview')) return null
   const bridge = await Promise.race([waitForEvenAppBridge(), after(BRIDGE_WAIT_MS, null)])
   if (!bridge) return null
-  const answered = await Promise.race([bridge.getDeviceInfo().then(() => true, () => true), after(1500, false)])
+  const answered = await Promise.race([bridge.getDeviceInfo().then(() => true, () => false), after(1500, false)])
   return answered ? bridge : null
 }
 
