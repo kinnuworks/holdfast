@@ -25,6 +25,8 @@ The server splits the cap across your open positions in proportion to their size
 
 The stops rest on Binance's own conditional-order service, so they keep working if the glasses, the phone or our server go away.
 
+The card also shows each position's open profit and loss from the exchange, and the total. Saying "tell me if ETH drops below sixteen hundred" sets a price alert instead: the server watches the mark price, even with the app closed, and the glasses show it once, with one tap to close half if you hold that coin.
+
 During the meeting the glasses stay quiet. They interrupt only when a position would reach its liquidation price within ten minutes at the current pace, and that card has one action: close half.
 
 ## How it uses Even Hub
