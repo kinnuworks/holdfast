@@ -93,7 +93,7 @@ export function render(v: View): Screen {
     case 'readback': {
       const lines = v.plan.lines.map(l => `${sym(l.symbol)}  ${l.action === 'keep' ? 'keep stop' : 'stop'} ${price(l.stop)}  -${money(l.lossAtStop)}`)
       const note = v.plan.lines.some(l => l.nearLiquidation)
-        ? `These positions can only lose ${money(v.plan.totalLoss)} before\nliquidation, so the stops sit just inside it.`
+        ? `Stops sit just inside liquidation (-${money(v.plan.totalLoss)}).\nA one-minute crash can still beat them.`
         : 'all stops on mark, close-only'
       return card(`YOUR PLAN  cap ${money(v.plan.cap)}`, `${lines.slice(0, 3).join('\n')}\n${note}`, 'Tap: put on exchange   Swipe down: cancel')
     }
