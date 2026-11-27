@@ -109,3 +109,26 @@ describe('prices said in pairs', () => {
     ['three hundred', 300], ['two hundred and fifty', 250], ['twenty four hundred', 2400], ['seventy five', 75],
   ])('%s', (said, n) => { expect(parseAmount(said)).toBe(n) })
 })
+
+describe('misreads from bug check 2 (Field watch, 6590a56): read right or refused', () => {
+  it.each([
+    ['cap my loss at ten k', 10_000],
+    ['cap my loss at 10 k', 10_000],
+    ['cap my loss at three hundred please', 300],
+    ['cap my loss at two hundred dollars for this meeting', 200],
+  ])('reads %s', (said, cap) => { expect(parseSpokenPlan(said)).toEqual({ cap }) })
+  it.each([
+    'cap my loss at one point five thousand',
+    'cap my loss at one two three',
+    'do not cap my loss at one hundred',
+    "don't cap my loss at one hundred",
+    'cap my loss at one hundred or two hundred',
+    'cap my loss at 100 200',
+    'cap my loss at one hundred on each position',
+    'cap my loss at sixteen five',
+  ])('refuses %s', said => { expect(parseSpokenPlan(said)).toHaveProperty('error') })
+  it('parseAmount refuses a run of single numbers', () => {
+    expect(parseAmount('one two three')).toBeNull()
+    expect(parseAmount('ten k')).toBe(10_000)
+  })
+})
