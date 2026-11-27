@@ -58,6 +58,9 @@ describe('spoken plan', () => {
     ["don't lose more than five hundred", 500],
     ['max loss 1,200', 1200],
     ['risk no more than 1.5k', 1500],
+    ['Cat My Loss at 300', 300],
+    ['Limit my loss to $250.', 250],
+    ["Don't lose more than 1500.", 1500],
   ])('reads %s', (said, cap) => { expect(parseSpokenPlan(said)).toEqual({ cap }) })
   it('says what it missed instead of guessing', () => {
     expect(parseSpokenPlan('what is the weather')).toHaveProperty('error')

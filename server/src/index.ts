@@ -4,7 +4,7 @@ import { buildApp } from './app.js'
 import { BinanceFutures } from './exchange/binance.js'
 import { closedMarkCloses, loadFilters } from './holdfast/market.js'
 import { Session } from './holdfast/session.js'
-import { pcmToWav, transcribe } from './stt.js'
+import { transcribePcm, warmUp } from './whisper.js'
 
 const hasKey = !!(process.env.BINANCE_FUTURES_TESTNET_API_KEY && process.env.BINANCE_FUTURES_TESTNET_SECRET)
 if (!hasKey) console.warn('No Binance demo key: /api/hf answers 503 until BINANCE_FUTURES_TESTNET_API_KEY and _SECRET are set')
@@ -16,10 +16,13 @@ const app = buildApp({
   token: process.env.HOLDFAST_TOKEN,
   icsUrl: process.env.HOLDFAST_ICS_URL,
   closes: s => closedMarkCloses(s, 6, base),
-  transcribe: process.env.SARVAM_API_KEY ? pcm => transcribe(pcmToWav(pcm)) : undefined,
+  transcribe: transcribePcm,
 })
 // The built glasses app (app/dist) is served from the same origin for the browser preview.
 app.use('/*', serveStatic({ root: process.env.APP_DIST ?? '../app/dist' }))
+
+// Load the speech model now so the first spoken plan doesn't wait for it.
+warmUp().then(() => console.log('speech model ready'), err => console.error('speech model failed to load:', err))
 
 const port = Number(process.env.PORT ?? 8787)
 serve({ fetch: app.fetch, port }, info => console.log(`server listening on ${info.port}`))

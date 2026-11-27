@@ -18,7 +18,7 @@ export function holdfastRoutes(d: HoldfastDeps) {
   r.use('*', async (c, next) => {
     if (!d.token) return c.json({ error: 'server has no pairing token set (HOLDFAST_TOKEN)' }, 503)
     if (c.req.header('Authorization') !== `Bearer ${d.token}`) return c.json({ error: 'not paired' }, 401)
-    if (!d.session) return c.json({ error: 'no exchange key on the server (BINANCE_FUTURES_TESTNET_API_KEY)' }, 503)
+    if (!d.session && !c.req.path.endsWith('/stt')) return c.json({ error: 'no exchange key on the server (BINANCE_FUTURES_TESTNET_API_KEY)' }, 503)
     await next()
   })
   r.onError((err, c) => c.json({ error: err.message }, 502))

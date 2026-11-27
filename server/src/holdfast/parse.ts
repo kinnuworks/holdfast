@@ -31,6 +31,8 @@ const CAP_PATTERNS = [
   /(?:max(?:imum)?|most)\s+(?:i\s+can\s+)?(?:loss|lose)\s+(?:is\s+|of\s+)?(.+)/,
   /(?:don'?t|do\s+not|never)\s+lose\s+more\s+than\s+(.+)/,
   /(?:risk|lose)\s+(?:no\s+more\s+than\s+|at\s+most\s+|up\s+to\s+)?(.+)/,
+  // Speech-to-text often mishears the first word ("cat my loss", "cab the loss"): "loss ... at <amount>" is enough.
+  /\bloss(?:es)?\s+(?:at|to|under|below|of)\s+(.+)/,
 ]
 
 export function parseSpokenPlan(transcript: string): SpokenPlan {
