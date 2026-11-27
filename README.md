@@ -82,6 +82,12 @@ Evidence, stated plainly: no real users yet; it was built for this hackathon. In
 > Result: 87.2% (95% interval 86.0% to 88.3%), median notice 51 minutes; it warned on 25.1% of positions that weren't liquidated within the hour.
 > Rerun: `python3 -I evidence/backtest.py select && python3 -I evidence/backtest.py download && python3 -I evidence/backtest.py fetch-brackets && python3 -I evidence/backtest.py run` at commit c20e374 (the plan was committed first, at 9614dad). Limits: synthetic positions on real prices; 1-minute bars, so nothing inside a minute; first margin tier only; fees and funding ignored.
 
+> Claim: on the most volatile days of 2025-2026, Holdfast's widest stop, 0.3% inside the liquidation price, closed first in 82 of 175 positions that a one-hour meeting would otherwise have liquidated. We had set 95% as the bar, so this one failed.
+> Evidence type: Back-test on public data (Binance USDⓈ-M mark prices, 2025-2026), not real users.
+> Data: the same 19 days and 10,260 synthetic positions; the meeting is the hour after each position opens. Baseline: no stop, where 175 of 10,260 positions (1.7%; 3.0% at 20x) were liquidated before the meeting ended.
+> Result: 46.9% (95% interval 39.6% to 54.2%). In 93 of the misses the liquidation came in the same minute that reached the stop, which 1-minute bars can't split. A cap of half the margin closed 163 of 175 in an earlier minute (93.1%, 88.4% to 96.0%). On 2024 data no buffer up to 3% reached 95%, so the stop stays at 0.3% and a cap well under the margin is what protects you in a crash.
+> Rerun: `python3 -I evidence/meeting.py` at commit 0ab7d2d (plan ca770ec) and `python3 -I evidence/buffer_2024.py choose` at commit 1e0ef48. Limits: mark-price bars only; fills and slippage aren't modelled.
+
 > Claim: Holdfast's stops keep working when our app and server are gone.
 > Evidence type: Our own break test (we tried to make it fail), on a Binance demo account we control, not real users.
 > Data: on 2026-11-27 we armed a plan through Holdfast's own API with stops 0.2% from the mark price on an ETH long and a BTC short, then stopped our server and checked it no longer answered. Baseline: none; this is a pass-or-fail test.
@@ -100,7 +106,7 @@ Evidence, stated plainly: no real users yet; it was built for this hackathon. In
 > Result: the read-back appears in a median of 0.48 s; the second tap has both stops placed on the exchange and read back in a median of 1.24 s (slowest 1.32 s).
 > Rerun: `HOLDFAST_URL=... HOLDFAST_TOKEN=... node evidence/arm-latency.mjs 10`. Limits: one region, one time of day, two positions.
 
-Limits, in numbers: zero real users; the warning's hit rate is 86.0% to 88.3% at 95%; the data covers 2025 and 2026 only. The next real test is a forward run on live demo positions through a volatile week, counting how many liquidations get at least 5 minutes' notice; below 80% would mean the rule needs rework.
+Limits, in numbers: zero real users; the warning's hit rate is 86.0% to 88.3% at 95%; the stop at the edge of liquidation got there first in only 46.9% of crash-minute liquidations; the data covers 2025 and 2026 only. The next real test is a forward run on live demo positions through a volatile week, counting how many liquidations get at least 5 minutes' notice; below 80% would mean the rule needs rework.
 
 ## What doesn't work yet
 - Everything runs on Binance's demo exchange with demo money, never a live account.
