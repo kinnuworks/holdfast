@@ -1,0 +1,47 @@
+{
+ "started": "2026-11-27T17:24:58.840Z",
+ "steps": [
+  {
+   "at": "2026-11-27T17:25:02.152Z",
+   "what": "armed through the Holdfast API",
+   "cap": 8,
+   "stops": [
+    {
+     "symbol": "BTCUSDT",
+     "algoId": 1000000305357573,
+     "trigger": "60044.90"
+    },
+    {
+     "symbol": "ETHUSDT",
+     "algoId": 1000000305357575,
+     "trigger": "1666.87"
+    }
+   ]
+  },
+  {
+   "at": "2026-11-27T17:25:03.156Z",
+   "what": "server stopped",
+   "stillAnswering": false
+  },
+  {
+   "at": "2026-11-27T17:26:27.586Z",
+   "what": "stop fired with nothing of ours running",
+   "symbol": "ETHUSDT",
+   "algoId": 1000000305357575,
+   "algoStatus": "FINISHED",
+   "trigger": "1666.87",
+   "exchangeOrderId": "16882899555",
+   "filledQty": "1.000",
+   "fillPrice": "1668.24000",
+   "trades": [
+    {
+     "id": 356657495,
+     "price": "1668.24",
+     "qty": "1",
+     "time": "2026-11-27T17:26:22.063Z"
+    }
+   ]
+  }
+ ],
+ "result": "PASS: a Holdfast stop filled on the exchange while our app and server were stopped"
+}
