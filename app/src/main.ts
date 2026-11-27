@@ -11,13 +11,15 @@ const WATCH_EVERY_MS = 30_000
 
 const after = <T>(ms: number, value: T) => new Promise<T>(resolve => setTimeout(() => resolve(value), ms))
 
-/** The SDK hands out a bridge object even in a plain browser, so only count it if the host answers. */
+/** The Even app and the simulator both host the page in a Flutter web view, which injects these
+ *  objects; a plain browser has neither, so it gets the preview. The SDK's own bridge object exists everywhere. */
+const inEvenHost = () => 'flutter_inappwebview' in window || 'flutterBridge' in window
+
 async function findBridge() {
   if (new URLSearchParams(location.search).has('preview')) return null
-  const bridge = await Promise.race([waitForEvenAppBridge(), after(BRIDGE_WAIT_MS, null)])
-  if (!bridge) return null
-  const answered = await Promise.race([bridge.getDeviceInfo().then(() => true, () => false), after(1500, false)])
-  return answered ? bridge : null
+  for (let i = 0; i < 10 && !inEvenHost(); i++) await after(100, null) // the host may inject just after load
+  if (!inEvenHost()) return null
+  return Promise.race([waitForEvenAppBridge(), after(BRIDGE_WAIT_MS, null)])
 }
 
 function checked(s: Screen) {
