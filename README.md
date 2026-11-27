@@ -29,6 +29,14 @@ The card also shows each position's open profit and loss from the exchange, and 
 
 During the meeting the glasses stay quiet. They interrupt only when a position would reach its liquidation price within ten minutes at the current pace, and that card has one action: close half.
 
+## Safety and data
+- Money: Holdfast only places close-only stops (`closePosition`) and reduce-only market orders, so it can't open or grow a position. Stops trigger on the mark price with Binance's price protection and never sit past the liquidation price. A tap arms exactly the plan the glasses read back, and the server checks the positions again before placing anything.
+- Which exchange: the server refuses any Binance host except the demo one unless `ALLOW_LIVE=1` is set, and the public demo can never run live.
+- Keys: the exchange key lives only on the server. The glasses app holds a pairing token and nothing else, and its `app.json` lets it talk to our server only.
+- Voice: the glasses' audio goes to our own server, where a local Whisper model transcribes it; no audio goes to a third party, and none is kept. A deterministic parser reads the cap, and anything unclear is refused, not guessed.
+- Calendar: the private iCal link is read for the next meeting and cached for a minute in memory; nothing about meetings is stored.
+- Limits: upload and request-size limits, a per-address rate limit, a cooldown on "close half", and constant-time token checks.
+
 ## How it uses Even Hub
 - `@evenrealities/even_hub_sdk` text containers for every card, with lower text brightness for the less important lines: [app/src/render/bridge.ts](app/src/render/bridge.ts), [app/src/core/cards.ts](app/src/core/cards.ts)
 - Ring and temple input (tap, swipe, long press and release), with the source of each gesture: [app/src/render/bridge.ts](app/src/render/bridge.ts)

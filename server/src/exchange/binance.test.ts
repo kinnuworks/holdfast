@@ -11,3 +11,18 @@ describe('binance signing', () => {
     expect(() => new BinanceFutures({ key: '', secret: '' })).toThrow(/required/)
   })
 })
+
+describe('retries', () => {
+  const real = globalThis.fetch
+  it('retries a read once after a dropped connection, never an order', async () => {
+    let calls = 0
+    globalThis.fetch = (async () => { calls++; if (calls === 1) throw new TypeError('fetch failed'); return new Response('[]', { status: 200 }) }) as typeof fetch
+    const b = new BinanceFutures({ key: 'k', secret: 's' })
+    expect(await b.signed('GET', '/fapi/v3/positionRisk')).toEqual([])
+    expect(calls).toBe(2)
+    calls = 0
+    await expect(b.signed('POST', '/fapi/v1/algoOrder')).rejects.toThrow(/fetch failed/)
+    expect(calls).toBe(1)
+    globalThis.fetch = real
+  })
+})

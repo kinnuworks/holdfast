@@ -25,7 +25,18 @@ export class BinanceFutures {
     return new BinanceFutures({ key: env.BINANCE_FUTURES_TESTNET_API_KEY ?? '', secret: env.BINANCE_FUTURES_TESTNET_SECRET ?? '', base: env.BINANCE_FUTURES_BASE })
   }
 
+  /** Reads get one retry after a dropped connection; orders and cancels never do (sending one twice is worse than failing loudly). */
   async signed<T>(method: 'GET' | 'POST' | 'DELETE', path: string, params: Record<string, string | number | boolean | undefined> = {}): Promise<T> {
+    try {
+      return await this.signedOnce<T>(method, path, params)
+    } catch (e) {
+      if (method !== 'GET' || e instanceof BinanceError) throw e
+      await new Promise(r => setTimeout(r, 400))
+      return this.signedOnce<T>(method, path, params)
+    }
+  }
+
+  private async signedOnce<T>(method: 'GET' | 'POST' | 'DELETE', path: string, params: Record<string, string | number | boolean | undefined> = {}): Promise<T> {
     const q = new URLSearchParams()
     for (const [k, v] of Object.entries(params)) if (v !== undefined) q.set(k, String(v))
     q.set('recvWindow', String(this.cfg.recvWindow ?? 5000))
