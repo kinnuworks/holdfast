@@ -10,13 +10,19 @@ export type Fill = { symbol: string; side: string; qty: number; price: number; r
 export type Recap = { since: number; fills: Fill[]; realized: number; positions: Position[] }
 export type Warning = { symbol: string; side: 1 | -1; minutes: number | null; distance: number }
 
+/** The server answered but refused: 4xx means the request was understood and turned down (not a lost connection). */
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message) }
+  get refused() { return this.status >= 400 && this.status < 500 && this.status !== 401 }
+}
+
 export class Api {
   constructor(private base: string, private token: string) {}
 
   private async call<T>(path: string, init: RequestInit = {}): Promise<T> {
     const res = await fetch(`${this.base}/api/hf${path}`, { ...init, headers: { Authorization: `Bearer ${this.token}`, ...(init.headers ?? {}) } })
     const body = await res.json().catch(() => ({ error: `server returned ${res.status}` }))
-    if (!res.ok) throw new Error((body as { error?: string }).error ?? `server returned ${res.status}`)
+    if (!res.ok) throw new ApiError(res.status, (body as { error?: string }).error ?? `server returned ${res.status}`)
     return body as T
   }
 

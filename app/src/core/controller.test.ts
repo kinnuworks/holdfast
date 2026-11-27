@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Api } from './api'
+import { ApiError, type Api } from './api'
 import { Controller, type Store } from './controller'
 import type { Screen } from './screen'
 
@@ -117,5 +117,22 @@ describe('microphone', () => {
     open()
     await pressing
     expect(ctl.view.kind).toBe('readback')
+  })
+})
+
+describe('a cap the server could not read', () => {
+  it('shows the not-placed card with the reason, not a connection error', async () => {
+    const { api } = fakeApi({ plan: async () => { throw new ApiError(422, 'Didn\'t catch a loss cap in "cap my LASA 300".') } })
+    const ctl = new Controller(api, () => {}, { typed: async () => 'cap my LASA 300', store: memStore() })
+    await ctl.start()
+    await ctl.onInput({ kind: 'long', source: 'keyboard' })
+    expect(ctl.view).toEqual({ kind: 'rejected', reason: 'Didn\'t catch a loss cap in "cap my LASA 300".' })
+  })
+  it('still says so when the server is really unreachable', async () => {
+    const { api } = fakeApi({ plan: async () => { throw new ApiError(502, 'Binance /fapi/v3/positionRisk: timeout') } })
+    const ctl = new Controller(api, () => {}, { typed: async () => 'cap my loss at 300', store: memStore() })
+    await ctl.start()
+    await ctl.onInput({ kind: 'long', source: 'keyboard' })
+    expect(ctl.view.kind).toBe('error')
   })
 })

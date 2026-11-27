@@ -1,5 +1,5 @@
 // The Holdfast loop: what the glasses show and what each gesture does.
-import type { Api, Warning } from './api'
+import { ApiError, type Api, type Warning } from './api'
 import { render, type View } from './cards'
 import type { Input, Screen } from './screen'
 
@@ -95,7 +95,15 @@ export class Controller {
 
   private async proposeFrom(input: { transcript?: string; cap?: number }) {
     this.set({ kind: 'thinking', heard: input.transcript })
-    const { planId, plan } = await this.api.plan(input)
+    let result
+    try {
+      result = await this.api.plan(input)
+    } catch (e) {
+      // A cap the server couldn't read (or turned down) isn't a lost exchange: say what it heard and ask again.
+      if (e instanceof ApiError && e.refused) { this.set({ kind: 'rejected', reason: e.message }); return }
+      throw e
+    }
+    const { planId, plan } = result
     if (!plan.ok || !planId) { this.set({ kind: 'rejected', reason: plan.ok ? 'Nothing to place.' : plan.reason }); return }
     this.planId = planId
     this.set({ kind: 'readback', plan, heard: input.transcript })
@@ -119,7 +127,13 @@ export class Controller {
     if (!this.opts.mic) return
     const pcm = await this.opts.mic.stop()
     this.set({ kind: 'thinking' })
-    const { transcript } = await this.api.stt(pcm)
+    let transcript: string
+    try {
+      transcript = (await this.api.stt(pcm)).transcript
+    } catch (e) {
+      if (e instanceof ApiError && e.refused) { this.set({ kind: 'rejected', reason: `Didn't hear a cap: ${e.message}. Hold and say it again.` }); return }
+      throw e
+    }
     await this.proposeFrom({ transcript })
   }
 

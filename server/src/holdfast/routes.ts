@@ -117,7 +117,13 @@ export function holdfastRoutes(d: HoldfastDeps) {
     if (!d.transcribe) return c.json({ error: 'no speech-to-text configured on the server' }, 503)
     const pcm = new Uint8Array(await c.req.arrayBuffer())
     if (pcm.length < 3200) return c.json({ error: 'too short to hear anything' }, 422)
-    const transcript = await speech.run(() => d.transcribe!(pcm))
+    let transcript: string | null
+    try {
+      transcript = await speech.run(() => d.transcribe!(pcm))
+    } catch (e) {
+      if (/silence|too short/.test((e as Error).message)) return c.json({ error: 'heard only silence' }, 422)
+      throw e
+    }
     if (transcript === null) return c.json({ error: 'busy listening to someone else; try again' }, 429)
     return c.json({ transcript })
   })
