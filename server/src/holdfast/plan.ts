@@ -43,7 +43,8 @@ function roundTowardMark(p: Position, price: number) {
 }
 
 export function buildPlan(positions: Position[], cap: number): Plan {
-  if (!(cap > 0)) return { ok: false, cap, reason: 'The loss cap must be above zero.' }
+  if (!(cap > 0) || !Number.isFinite(cap)) return { ok: false, cap, reason: 'The loss cap must be a positive amount.' }
+  positions = positions.filter(p => p.qty > 0 && p.mark > 0)
   if (positions.length === 0) return { ok: false, cap, reason: 'No open positions to protect.' }
 
   const lines: StopLine[] = []

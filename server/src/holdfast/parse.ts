@@ -5,13 +5,15 @@ const UNITS: Record<string, number> = { zero: 0, one: 1, two: 2, three: 3, four:
 const TENS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 }
 
 /** "three hundred and fifty" -> 350, "1,200" -> 1200, "2.5k" -> 2500, "twenty four hundred" -> 2400 */
+const SCALE: Record<string, number> = { k: 1e3, thousand: 1e3, hundred: 100, m: 1e6, million: 1e6 }
+
+/** Returns null instead of guessing when the words don't say a plain dollar amount. */
 export function parseAmount(text: string): number | null {
   const t = text.toLowerCase().replace(/[$,]/g, '').replace(/dollars?|bucks|usd|usdt/g, ' ').trim()
-  const num = t.match(/(\d+(?:\.\d+)?)\s*(k|thousand|hundred)?/)
-  if (num) {
-    const n = parseFloat(num[1])
-    return num[2] === 'k' || num[2] === 'thousand' ? n * 1000 : num[2] === 'hundred' ? n * 100 : n
-  }
+  // A loss cap is a positive dollar amount: no signs, cents, percentages or exponents.
+  if (/(^|\s)(minus|negative)\b|-\s*\d|\b(cents?|percent|per\s*cent)\b|%|\d\s*e\s*\d/.test(t)) return null
+  const num = t.match(/(\d+(?:\.\d+)?)\s*(k|thousand|hundred|million|m)?\b/)
+  if (num) return parseFloat(num[1]) * (num[2] ? SCALE[num[2]] : 1)
   const words = t.split(/[\s-]+/).filter(w => w && w !== 'and' && w !== 'a')
   let total = 0, current = 0, seen = false
   for (const w of words) {
@@ -19,6 +21,7 @@ export function parseAmount(text: string): number | null {
     else if (w in TENS) { current += TENS[w]; seen = true }
     else if (w === 'hundred') { current = (current || 1) * 100; seen = true }
     else if (w === 'thousand') { total += (current || 1) * 1000; current = 0; seen = true }
+    else if (w === 'million') { total += (current || 1) * 1_000_000; current = 0; seen = true }
     else if (seen) break
   }
   return seen ? total + current : null

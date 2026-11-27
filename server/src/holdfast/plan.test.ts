@@ -88,3 +88,17 @@ describe('liquidation warning', () => {
     expect(liquidationWarning(-1, 197, [180, 182, 184, 186, 188, 190])?.minutes).toBe(4)
   })
 })
+
+describe('amounts it must not guess (bug check, 2026-11-27)', () => {
+  it.each([
+    ['cap my loss at three million', 3_000_000],
+    ['cap my loss at 3 million', 3_000_000],
+  ])('reads %s', (said, cap) => { expect(parseSpokenPlan(said)).toEqual({ cap }) })
+  it.each(['cap my loss at minus 300', 'cap my loss at -50', 'cap my loss at fifty cents', 'cap my loss at 5 percent', 'cap my loss at 1e9'])('refuses %s', said => {
+    expect(parseSpokenPlan(said)).toHaveProperty('error')
+  })
+  it('skips an empty position and refuses an infinite cap', () => {
+    expect(buildPlan([{ ...eth, qty: 0 }], 300).ok).toBe(false)
+    expect(buildPlan([eth], Infinity).ok).toBe(false)
+  })
+})
