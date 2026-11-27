@@ -1,0 +1,302 @@
+[
+ {
+  "slice": "volatile, all leverages",
+  "rule": "holdfast",
+  "positions": 10260,
+  "liquidated": 3230,
+  "warned_5min": 2816,
+  "hit_rate": 0.871826625386997,
+  "hit_ci": [
+   0.8598551393425864,
+   0.882914730667044
+  ],
+  "false": 2558,
+  "judged": 10183,
+  "false_rate": 0.2512029853677698,
+  "false_ci": [
+   0.24287413814371603,
+   0.25971947534454237
+  ],
+  "median_lead_min": 51
+ },
+ {
+  "slice": "volatile, all leverages",
+  "rule": "margin_call",
+  "positions": 10260,
+  "liquidated": 3230,
+  "warned_5min": 244,
+  "hit_rate": 0.07554179566563468,
+  "hit_ci": [
+   0.06692399827446517,
+   0.08516801522828
+  ],
+  "false": 70,
+  "judged": 10253,
+  "false_rate": 0.006827270067297377,
+  "false_ci": [
+   0.0054077155532562746,
+   0.008616237083448774
+  ],
+  "median_lead_min": 0
+ },
+ {
+  "slice": "volatile, all leverages",
+  "rule": "fixed_5pct",
+  "positions": 10260,
+  "liquidated": 3230,
+  "warned_5min": 3145,
+  "hit_rate": 0.9736842105263158,
+  "hit_ci": [
+   0.9675758658159013,
+   0.97866718257272
+  ],
+  "false": 6609,
+  "judged": 10209,
+  "false_rate": 0.6473699676755804,
+  "false_ci": [
+   0.6380479770628157,
+   0.6565810947907543
+  ],
+  "median_lead_min": 278
+ },
+ {
+  "slice": "volatile, 10x",
+  "rule": "holdfast",
+  "positions": 5130,
+  "liquidated": 1153,
+  "warned_5min": 981,
+  "hit_rate": 0.8508239375542064,
+  "hit_ci": [
+   0.8290963447642022,
+   0.8702216074335948
+  ],
+  "false": 1137,
+  "judged": 5116,
+  "false_rate": 0.22224394057857702,
+  "false_ci": [
+   0.2110621994040049,
+   0.2338424870284873
+  ],
+  "median_lead_min": 65
+ },
+ {
+  "slice": "volatile, 10x",
+  "rule": "margin_call",
+  "positions": 5130,
+  "liquidated": 1153,
+  "warned_5min": 74,
+  "hit_rate": 0.06418039895923677,
+  "hit_ci": [
+   0.0514312450517985,
+   0.07982395648245855
+  ],
+  "false": 25,
+  "judged": 5129,
+  "false_rate": 0.004874244492103724,
+  "false_ci": [
+   0.0033038075239355605,
+   0.00718579346075267
+  ],
+  "median_lead_min": 0
+ },
+ {
+  "slice": "volatile, 10x",
+  "rule": "fixed_5pct",
+  "positions": 5130,
+  "liquidated": 1153,
+  "warned_5min": 1072,
+  "hit_rate": 0.9297484822202949,
+  "hit_ci": [
+   0.913525209663147,
+   0.9431176712120284
+  ],
+  "false": 1643,
+  "judged": 5079,
+  "false_rate": 0.32348887576294544,
+  "false_ci": [
+   0.3107609642349501,
+   0.33648359089701213
+  ],
+  "median_lead_min": 175
+ },
+ {
+  "slice": "volatile, 20x",
+  "rule": "holdfast",
+  "positions": 5130,
+  "liquidated": 2077,
+  "warned_5min": 1835,
+  "hit_rate": 0.88348579682234,
+  "hit_ci": [
+   0.868974323066339,
+   0.8965813579045815
+  ],
+  "false": 1421,
+  "judged": 5067,
+  "false_rate": 0.28044207617919875,
+  "false_ci": [
+   0.2682431844980017,
+   0.2929736237834664
+  ],
+  "median_lead_min": 47
+ },
+ {
+  "slice": "volatile, 20x",
+  "rule": "margin_call",
+  "positions": 5130,
+  "liquidated": 2077,
+  "warned_5min": 170,
+  "hit_rate": 0.08184882041405873,
+  "hit_ci": [
+   0.07081695143176919,
+   0.09442459417621021
+  ],
+  "false": 45,
+  "judged": 5124,
+  "false_rate": 0.008782201405152224,
+  "false_ci": [
+   0.0065701300998300865,
+   0.011730252151511175
+  ],
+  "median_lead_min": 0
+ },
+ {
+  "slice": "volatile, 20x",
+  "rule": "fixed_5pct",
+  "positions": 5130,
+  "liquidated": 2077,
+  "warned_5min": 2073,
+  "hit_rate": 0.9980741454020221,
+  "hit_ci": [
+   0.9950584673305868,
+   0.9992508257823035
+  ],
+  "false": 4966,
+  "judged": 5130,
+  "false_rate": 0.9680311890838207,
+  "false_ci": [
+   0.9628561508029291,
+   0.9725058073949538
+  ],
+  "median_lead_min": 328
+ },
+ {
+  "slice": "volatile, without 2025-10-10",
+  "rule": "holdfast",
+  "positions": 9720,
+  "liquidated": 2968,
+  "warned_5min": 2610,
+  "hit_rate": 0.8793800539083558,
+  "hit_ci": [
+   0.8671700359785132,
+   0.8906092840844265
+  ],
+  "false": 2397,
+  "judged": 9643,
+  "false_rate": 0.24857409519858964,
+  "false_ci": [
+   0.24004928089641556,
+   0.25729914960295114
+  ],
+  "median_lead_min": 53
+ },
+ {
+  "slice": "volatile, without 2025-10-10",
+  "rule": "margin_call",
+  "positions": 9720,
+  "liquidated": 2968,
+  "warned_5min": 241,
+  "hit_rate": 0.08119946091644205,
+  "hit_ci": [
+   0.07190565236489783,
+   0.09157596856029408
+  ],
+  "false": 67,
+  "judged": 9713,
+  "false_rate": 0.006897971790384021,
+  "false_ci": [
+   0.005435737217125839,
+   0.008750092551205438
+  ],
+  "median_lead_min": 0
+ },
+ {
+  "slice": "volatile, without 2025-10-10",
+  "rule": "fixed_5pct",
+  "positions": 9720,
+  "liquidated": 2968,
+  "warned_5min": 2900,
+  "hit_rate": 0.977088948787062,
+  "hit_ci": [
+   0.9710577318565718,
+   0.9818867772101443
+  ],
+  "false": 6289,
+  "judged": 9670,
+  "false_rate": 0.6503619441571872,
+  "false_ci": [
+   0.64079959987826,
+   0.6598048717144039
+  ],
+  "median_lead_min": 278
+ },
+ {
+  "slice": "calm days",
+  "rule": "holdfast",
+  "positions": 4320,
+  "liquidated": 49,
+  "warned_5min": 49,
+  "hit_rate": 1.0,
+  "hit_ci": [
+   0.9273021807795038,
+   1.0
+  ],
+  "false": 89,
+  "judged": 4315,
+  "false_rate": 0.020625724217844726,
+  "false_ci": [
+   0.01679191477846706,
+   0.025312307049195924
+  ],
+  "median_lead_min": 19
+ },
+ {
+  "slice": "calm days",
+  "rule": "margin_call",
+  "positions": 4320,
+  "liquidated": 49,
+  "warned_5min": 22,
+  "hit_rate": 0.4489795918367347,
+  "hit_ci": [
+   0.31852841068686655,
+   0.5868489178050209
+  ],
+  "false": 1,
+  "judged": 4316,
+  "false_rate": 0.00023169601482854495,
+  "false_ci": [
+   4.090120680458765e-05,
+   0.0013113379613172967
+  ],
+  "median_lead_min": 6
+ },
+ {
+  "slice": "calm days",
+  "rule": "fixed_5pct",
+  "positions": 4320,
+  "liquidated": 49,
+  "warned_5min": 49,
+  "hit_rate": 1.0,
+  "hit_ci": [
+   0.9273021807795038,
+   1.0
+  ],
+  "false": 2199,
+  "judged": 4307,
+  "false_rate": 0.5105641978175064,
+  "false_ci": [
+   0.4956323316349209,
+   0.5254772361534744
+  ],
+  "median_lead_min": 765
+ }
+]

@@ -1,0 +1,18 @@
+{
+ "BTCUSDT": {
+  "maintMarginRatio": 0.004,
+  "notionalCap": 50000,
+  "initialLeverage": 125
+ },
+ "ETHUSDT": {
+  "maintMarginRatio": 0.005,
+  "notionalCap": 100000,
+  "initialLeverage": 100
+ },
+ "SOLUSDT": {
+  "maintMarginRatio": 0.01,
+  "notionalCap": 50000,
+  "initialLeverage": 50
+ },
+ "fetched": "2026-11-27T17:08:32.820649+00:00"
+}
