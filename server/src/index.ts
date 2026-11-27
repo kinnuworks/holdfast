@@ -1,10 +1,25 @@
 import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { buildApp } from './app.js'
+import { BinanceFutures } from './exchange/binance.js'
+import { closedMarkCloses, loadFilters } from './holdfast/market.js'
+import { Session } from './holdfast/session.js'
+import { pcmToWav, transcribe } from './stt.js'
 
-const app = buildApp()
+const hasKey = !!(process.env.BINANCE_FUTURES_TESTNET_API_KEY && process.env.BINANCE_FUTURES_TESTNET_SECRET)
+if (!hasKey) console.warn('No Binance demo key: /api/hf answers 503 until BINANCE_FUTURES_TESTNET_API_KEY and _SECRET are set')
+const base = process.env.BINANCE_FUTURES_BASE
+const session = hasKey ? new Session(BinanceFutures.fromEnv(), () => loadFilters(base)) : null
+
+const app = buildApp({
+  session,
+  token: process.env.HOLDFAST_TOKEN,
+  icsUrl: process.env.HOLDFAST_ICS_URL,
+  closes: s => closedMarkCloses(s, 6, base),
+  transcribe: process.env.SARVAM_API_KEY ? pcm => transcribe(pcmToWav(pcm)) : undefined,
+})
 // The built glasses app (app/dist) is served from the same origin for the browser preview.
-app.use('/*', serveStatic({ root: '../app/dist' }))
+app.use('/*', serveStatic({ root: process.env.APP_DIST ?? '../app/dist' }))
 
 const port = Number(process.env.PORT ?? 8787)
 serve({ fetch: app.fetch, port }, info => console.log(`server listening on ${info.port}`))
