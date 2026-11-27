@@ -1,0 +1,6 @@
+<html><body style="margin:0;background:#222;display:grid;grid-template-columns:repeat(4,576px);gap:8px;padding:8px;font:13px sans-serif;color:#aaa">
+</body><script>
+const dir=new URLSearchParams(location.search).get('dir');
+const s=(new URLSearchParams(location.search).get("s")||"loading,error,idle,idle-first-time,idle-no-meeting,idle-flat,listening,thinking,readback,readback-near-liquidation,rejected,armed,warning,warning-close,closed,recap").split(",");
+for(const k of s){const d=document.createElement('div');d.innerHTML=`<div>${k}</div><img src="${dir}/${k}.png" width=576 height=288 style="display:block;background:#000">`;document.body.append(d)}
+</script></html>

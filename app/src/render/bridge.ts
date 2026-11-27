@@ -13,7 +13,7 @@ import { sameLayout, type Input, type InputKind, type InputSource, type Screen }
 function toProps(screen: Screen): TextContainerProperty[] {
   return screen.boxes.map(b => new TextContainerProperty({
     xPosition: b.x, yPosition: b.y, width: b.w, height: b.h,
-    borderWidth: b.border ?? 0, borderColor: 5, paddingLength: 4,
+    borderWidth: b.border ?? 0, borderColor: b.borderColor ?? 5, borderRadius: b.radius ?? 0, paddingLength: b.pad ?? 4,
     containerID: b.id, containerName: b.name, content: b.text,
     isEventCapture: b.capture ? 1 : 0,
     ...(b.brightness !== undefined ? { textColor: b.brightness } : {}),

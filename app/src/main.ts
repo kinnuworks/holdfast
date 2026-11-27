@@ -53,7 +53,15 @@ async function config(store: Store) {
 const bridge = await findBridge()
 const root = document.getElementById('app')!
 
-if (bridge) {
+const previewState = new URLSearchParams(location.search).get('state')
+
+if (bridge && previewState) {
+  // Design and QA only: one card with illustrative data on the simulator, never the live account.
+  root.textContent = `Card preview: ${previewState}`
+  const view = FIXTURES[previewState]
+  await new BridgeRenderer(bridge).render(checked(view ? render(view) : render({ kind: 'error', message: `no such state "${previewState}"` })))
+  console.log('APP_READY state')
+} else if (bridge) {
   root.textContent = 'Holdfast is running on the glasses.'
   const out = new BridgeRenderer(bridge)
   const store = bridgeStore(bridge)
@@ -71,7 +79,8 @@ if (bridge) {
   // Design and QA only: one screen with illustrative data, never the live account.
   const out = new WebRenderer(root)
   const kind = new URLSearchParams(location.search).get('state') ?? ''
-  const view = FIXTURES[kind]
+  // The design checks ask for empty and result by those names.
+  const view = FIXTURES[({ empty: 'idle-flat', result: 'armed' } as Record<string, string>)[kind] ?? kind]
   out.render(checked(view ? render(view) : render({ kind: 'error', message: `no such state "${kind}". Try: ${Object.keys(FIXTURES).join(', ')}` })))
   out.setNote(`State preview with illustrative data: ${kind}. States: ${Object.keys(FIXTURES).join(', ')}`)
   console.log('APP_READY state')
