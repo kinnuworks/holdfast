@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest'
+import type { AlgoOrder, PositionRisk } from '../exchange/binance'
+import { Session, toPositions, type Exchange } from './session'
+
+const risk: PositionRisk[] = [
+  { symbol: 'ETHUSDT', positionSide: 'BOTH', positionAmt: '2.000', entryPrice: '3700', markPrice: '3640', unRealizedProfit: '-120', liquidationPrice: '3412', notional: '7280', updateTime: 0 },
+  { symbol: 'BTCUSDT', positionSide: 'BOTH', positionAmt: '0.100', entryPrice: '90000', markPrice: '92220', unRealizedProfit: '222', liquidationPrice: '83500', notional: '9222', updateTime: 0 },
+  { symbol: 'SOLUSDT', positionSide: 'BOTH', positionAmt: '0', entryPrice: '0', markPrice: '180', unRealizedProfit: '0', liquidationPrice: '0', notional: '0', updateTime: 0 },
+]
+const stop = (o: Partial<AlgoOrder>): AlgoOrder => ({ algoId: 1, clientAlgoId: 'x', algoType: 'CONDITIONAL', orderType: 'STOP_MARKET', symbol: 'BTCUSDT', side: 'SELL', positionSide: 'BOTH', quantity: '0', algoStatus: 'NEW', triggerPrice: '91200', workingType: 'MARK_PRICE', closePosition: true, priceProtect: true, reduceOnly: false, createTime: 0, updateTime: 0, ...o })
+const filters = { ETHUSDT: { tickSize: 0.01, stepSize: 0.001 }, BTCUSDT: { tickSize: 0.1, stepSize: 0.001 }, SOLUSDT: { tickSize: 0.01, stepSize: 0.01 } }
+
+class TestExchange implements Exchange {
+  algos: AlgoOrder[] = [stop({})]
+  placedCount = 0
+  async positions() { return risk }
+  async openAlgoOrders() { return this.algos }
+  async placeCloseStop(o: { symbol: string; positionSide: 1 | -1; trigger: number; clientAlgoId: string }) {
+    this.placedCount++
+    const a = stop({ algoId: 100 + this.placedCount, clientAlgoId: o.clientAlgoId, symbol: o.symbol, side: o.positionSide > 0 ? 'SELL' : 'BUY', triggerPrice: String(o.trigger) })
+    this.algos.push(a)
+    return a
+  }
+}
+
+describe('positions from the exchange', () => {
+  it('skips flat symbols and finds the resting stop', () => {
+    const ps = toPositions(risk, [stop({})], filters)
+    expect(ps.map(p => p.symbol)).toEqual(['ETHUSDT', 'BTCUSDT'])
+    expect(ps.find(p => p.symbol === 'BTCUSDT')!.existingStop).toBe(91200)
+    expect(ps.find(p => p.symbol === 'ETHUSDT')!.existingStop).toBeUndefined()
+  })
+  it('ignores take-profits and wrong-side stops', () => {
+    const ps = toPositions(risk, [stop({ orderType: 'TAKE_PROFIT_MARKET' }), stop({ side: 'BUY' })], filters)
+    expect(ps.find(p => p.symbol === 'BTCUSDT')!.existingStop).toBeUndefined()
+  })
+})
+
+describe('session', () => {
+  it('arms only the new stops, once', async () => {
+    const ex = new TestExchange()
+    const s = new Session(ex, async () => filters)
+    const { planId, plan } = await s.propose(300)
+    expect(plan.ok).toBe(true)
+    const r = await s.arm(planId!)
+    expect(r.placed.map(p => p.symbol)).toEqual(['ETHUSDT'])
+    expect(r.kept).toEqual(['BTCUSDT'])
+    await expect(s.arm(planId!)).rejects.toThrow(/gone/)
+    expect(ex.placedCount).toBe(1)
+  })
+  it('refuses a stale plan', async () => {
+    let t = 0
+    const s = new Session(new TestExchange(), async () => filters, () => t)
+    const { planId } = await s.propose(300)
+    t = 121_000
+    await expect(s.arm(planId!)).rejects.toThrow(/two minutes/)
+  })
+})
