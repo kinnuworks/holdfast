@@ -20,6 +20,7 @@ export class Controller {
   private meetingEnd: Date | null = null
   private armed: { at: Date; symbols: string[]; cap: number; until: Date } | null = null
   private busy = false
+  private pendingRelease = false
 
   constructor(
     private api: Api,
@@ -73,7 +74,10 @@ export class Controller {
   }
 
   async onInput(input: Input) {
-    if (this.busy) return
+    if (this.busy) {
+      if (input.kind === 'long-release') this.pendingRelease = true
+      return
+    }
     this.busy = true
     try {
       await this.handle(input)
@@ -82,6 +86,11 @@ export class Controller {
     } finally {
       this.busy = false
     }
+    if (this.pendingRelease && this.view.kind === 'listening') {
+      this.pendingRelease = false
+      await this.onInput({ kind: 'long-release', source: input.source })
+    }
+    this.pendingRelease = false
   }
 
   private async proposeFrom(input: { transcript?: string; cap?: number }) {
@@ -94,9 +103,13 @@ export class Controller {
 
   private async listen() {
     if (this.opts.mic) {
-      await this.opts.mic.start()
-      this.set({ kind: 'listening' })
-      return
+      try {
+        await this.opts.mic.start()
+        this.set({ kind: 'listening' })
+        return
+      } catch (e) {
+        if (!this.opts.typed) throw e // no microphone and no other way to give a plan
+      }
     }
     const typed = await this.opts.typed?.()
     if (typed) await this.proposeFrom({ transcript: typed })

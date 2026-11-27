@@ -7,6 +7,7 @@ import { validate, type Input, type Screen } from './core/screen'
 import { BridgeRenderer } from './render/bridge'
 import { BridgeMic, bridgeStore, webStore } from './render/mic'
 import { WebRenderer } from './render/web'
+import { WebMic } from './render/webmic'
 
 const BRIDGE_WAIT_MS = 2500
 const WATCH_EVERY_MS = 30_000
@@ -78,9 +79,9 @@ if (bridge) {
   const out = new WebRenderer(root)
   out.render(checked(render({ kind: 'loading' }))) // never a blank lens while the first read is in flight
   const { server, token } = await config(webStore)
-  const typed = async () => window.prompt('Say your plan (typed in this browser preview), e.g. "cap my loss at three hundred"')
+  const typed = async () => window.prompt('No microphone here, so type what you would say, e.g. "cap my loss at three hundred"')
   const api = new Api(server, token ?? '')
-  const ctl = new Controller(api, s => out.render(checked(s)), { typed, store: webStore })
+  const ctl = new Controller(api, s => out.render(checked(s)), { typed, store: webStore, ...(WebMic.available() ? { mic: new WebMic() } : {}) })
   // On the public demo account every visit starts from an unprotected position.
   const demo = await api.config().then(c => c.demo, () => false)
   if (demo) {

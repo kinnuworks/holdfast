@@ -95,3 +95,27 @@ describe('after the meeting', () => {
     expect(calls).toContain('recap')
   })
 })
+
+describe('microphone', () => {
+  it('falls back to typing when the microphone is refused', async () => {
+    const { api, calls } = fakeApi()
+    const mic = { start: async () => { throw new Error('Permission denied') }, stop: async () => new Uint8Array() }
+    const ctl = new Controller(api, () => {}, { mic, typed: async () => 'cap my loss at 300', store: memStore() })
+    await ctl.start()
+    await ctl.onInput({ kind: 'long', source: 'keyboard' })
+    expect(ctl.view.kind).toBe('readback')
+    expect(calls).toContain('plan:cap my loss at 300')
+  })
+  it('finishes listening when the release came while the microphone was still starting', async () => {
+    const { api } = fakeApi()
+    let open!: () => void
+    const mic = { start: () => new Promise<void>(r => { open = r }), stop: async () => new Uint8Array(6400) }
+    const ctl = new Controller(api, () => {}, { mic, store: memStore() })
+    await ctl.start()
+    const pressing = ctl.onInput({ kind: 'long', source: 'keyboard' })
+    await ctl.onInput({ kind: 'long-release', source: 'keyboard' }) // arrives while busy
+    open()
+    await pressing
+    expect(ctl.view.kind).toBe('readback')
+  })
+})
