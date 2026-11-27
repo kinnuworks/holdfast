@@ -78,6 +78,12 @@ Evidence, stated plainly: no real users yet; it was built for this hackathon. In
 > Result: pass. 79 seconds later Binance filled the ETH stop on its own: 1 ETH at 1,668.24, exchange order 16882899555. One earlier attempt gave no result because the market didn't reach either stop before our watcher hit a network timeout.
 > Rerun: `node evidence/break-test.mjs 120` at commit 49f1f5b. Limits: one fill on the demo exchange; it shows where the stop lives, not how fast a live market fills it.
 
+> Claim: a spoken cap is read right or refused, never read wrong.
+> Evidence type: Our own break test (we tried to make it fail), with synthetic voices, not real users.
+> Data: 8 cap phrases and 3 phrases that aren't caps, each spoken by 8 macOS English voices (US, UK, Australian, Irish, Indian and South African accents), through the same speech path as the glasses. Baseline: none; any wrong cap fails it.
+> Result: 58 of 64 caps read right (90.6%, 95% interval 81.0% to 95.6%), 6 refused and asked again, 0 wrong; all 24 non-cap phrases refused.
+> Rerun: `node --import tsx evidence/voice-test.mjs` at commit f1171f5. Limits: synthetic voices in quiet audio; the parser wasn't changed after this run.
+
 Limits, in numbers: zero real users; the warning's hit rate is 86.0% to 88.3% at 95%; the data covers 2025 and 2026 only. The next real test is a forward run on live demo positions through a volatile week, counting how many liquidations get at least 5 minutes' notice; below 80% would mean the rule needs rework.
 
 ## What doesn't work yet
