@@ -6,6 +6,9 @@ import { buildApp } from './app.js'
 import { BinanceFutures } from './exchange/binance.js'
 import { checkExchangeBase } from './holdfast/guard.js'
 import { closedMarkCloses, loadFilters } from './holdfast/market.js'
+import { Notifier } from './holdfast/notifier.js'
+import { Telegram } from './holdfast/telegram.js'
+import { createHash } from 'node:crypto'
 import { Session } from './holdfast/session.js'
 import { transcribePcm, warmUp } from './whisper.js'
 
@@ -19,6 +22,12 @@ const session = hasKey ? new Session(new BinanceFutures({
   key: process.env.BINANCE_FUTURES_TESTNET_API_KEY!, secret: process.env.BINANCE_FUTURES_TESTNET_SECRET!, base,
 }), () => loadFilters(base)) : null
 
+// Telegram is optional: with a bot token and the owner's chat id, warnings and the recap also go there.
+const tgToken = process.env.TELEGRAM_BOT_TOKEN, chatId = process.env.TELEGRAM_CHAT_ID
+const tg = tgToken && chatId && session ? new Telegram(tgToken) : null
+const tgSecret = tgToken ? createHash('sha256').update(`holdfast-webhook:${tgToken}`).digest('hex').slice(0, 48) : ''
+const notifier = tg && session ? new Notifier(session, tg, chatId!, s => closedMarkCloses(s, 6, base)) : null
+
 const app = buildApp({
   session,
   token,
@@ -26,7 +35,13 @@ const app = buildApp({
   demo: process.env.HOLDFAST_DEMO === '1',
   closes: s => closedMarkCloses(s, 6, base),
   transcribe: transcribePcm,
-})
+  ...(notifier ? { notifier } : {}),
+}, tg && chatId ? { tg, chatId, secret: tgSecret, session } : undefined)
+
+if (tg && notifier && process.env.PUBLIC_URL) {
+  tg.setWebhook(`${process.env.PUBLIC_URL}/tg/webhook`, tgSecret).then(() => console.log('telegram webhook set'), e => console.error(`telegram webhook: ${e.message}`))
+  setInterval(() => { notifier.tick().catch(e => console.error(`telegram notifier: ${e.message}`)) }, 30_000)
+}
 
 // The built glasses app is served from the same origin for the browser preview. The folder is
 // resolved from this file, never from the working directory, and dotfiles are never served.

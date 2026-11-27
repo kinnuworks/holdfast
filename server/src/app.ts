@@ -1,15 +1,16 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { holdfastRoutes, type HoldfastDeps } from './holdfast/routes.js'
+import { holdfastRoutes, telegramRoutes, type HoldfastDeps, type TelegramDeps } from './holdfast/routes.js'
 import { sampleIcs } from './holdfast/sample-calendar.js'
 
 // HTTP API used by the glasses app. Keys live only here, never in the app.
-export function buildApp(deps?: HoldfastDeps) {
+export function buildApp(deps?: HoldfastDeps, telegram?: TelegramDeps) {
   const app = new Hono()
   app.use('/api/*', cors({ origin: '*', allowMethods: ['GET', 'POST'], allowHeaders: ['Content-Type', 'Authorization'] }))
   app.get('/api/health', c => c.json({ ok: true, time: new Date().toISOString(), exchange: !!deps?.session }))
   // The public demo's calendar, labelled "Sample" in every event.
   app.get('/demo/calendar.ics', c => c.body(sampleIcs(new Date()), 200, { 'Content-Type': 'text/calendar; charset=utf-8' }))
   if (deps) app.route('/api/hf', holdfastRoutes(deps))
+  if (telegram) app.route('/tg', telegramRoutes(telegram))
   return app
 }

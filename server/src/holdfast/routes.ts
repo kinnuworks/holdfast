@@ -4,6 +4,8 @@ import { fetchIcs, upcomingMeetings, type Meeting } from './calendar.js'
 import { RateLimit, Slots, tokenMatches } from './guard.js'
 import { parseSpokenPlan } from './parse.js'
 import { Session } from './session.js'
+import type { Notifier } from './notifier.js'
+import type { Telegram, Update } from './telegram.js'
 import { liquidationWarning } from './warn.js'
 
 export type HoldfastDeps = {
@@ -14,6 +16,7 @@ export type HoldfastDeps = {
   closes: (symbol: string) => Promise<number[]>
   transcribe?: (pcm: Uint8Array) => Promise<string>
   now?: () => Date
+  notifier?: Notifier
   /** Calls per minute per address on /api/hf (default 120). */
   rateLimit?: number
 }
@@ -74,7 +77,13 @@ export function holdfastRoutes(d: HoldfastDeps) {
   r.post('/arm', smallBody, async c => {
     const { planId } = await c.req.json<{ planId?: unknown }>()
     if (typeof planId !== 'string' || !/^[a-f0-9]{12}$/.test(planId)) return c.json({ error: 'unknown plan' }, 422)
-    return c.json(await d.session!.arm(planId))
+    const armed = await d.session!.arm(planId)
+    // If a meeting is coming up, the server sends the recap to Telegram once it has ended.
+    if (d.notifier && d.icsUrl) {
+      const next = upcomingMeetings(await fetchIcs(d.icsUrl), new Date(now() - 5 * 60_000))[0]
+      if (next && next.start.getTime() - now() < 90 * 60_000) d.notifier.armedFor({ at: now(), until: next.end.getTime(), symbols: armed.symbols, cap: armed.cap })
+    }
+    return c.json(armed)
   })
 
   r.get('/watch', async c => {
@@ -111,6 +120,35 @@ export function holdfastRoutes(d: HoldfastDeps) {
     const transcript = await speech.run(() => d.transcribe!(pcm))
     if (transcript === null) return c.json({ error: 'busy listening to someone else; try again' }, 429)
     return c.json({ transcript })
+  })
+  return r
+}
+
+export type TelegramDeps = { tg: Telegram; chatId: string; secret: string; session: Session | null; now?: () => number }
+
+/** Telegram's webhook: only the owner's chat, only with the secret header, only the "close half" button. */
+export function telegramRoutes(d: TelegramDeps) {
+  const r = new Hono()
+  const last = new Map<string, number>()
+  const now = () => d.now?.() ?? Date.now()
+  r.post('/webhook', bodyLimit({ maxSize: 64_000 }), async c => {
+    if (c.req.header('X-Telegram-Bot-Api-Secret-Token') !== d.secret) return c.json({ ok: false }, 401)
+    const u = await c.req.json<Update>()
+    const q = u.callback_query
+    if (!q?.message || String(q.message.chat.id) !== d.chatId) return c.json({ ok: true }) // anyone else: ignored
+    const m = /^half:([A-Z0-9]{2,20})$/.exec(q.data ?? '')
+    if (!m || !d.session) { await d.tg.answer(q.id, 'Nothing to do'); return c.json({ ok: true }) }
+    const symbol = m[1]
+    if (now() - (last.get(symbol) ?? 0) < 30_000) { await d.tg.answer(q.id, 'Already done a moment ago'); return c.json({ ok: true }) }
+    last.set(symbol, now())
+    try {
+      const r2 = await d.session.closeHalf(symbol)
+      await d.tg.answer(q.id, 'Closed half')
+      await d.tg.edit(d.chatId, q.message.message_id, `Holdfast: closed half of ${symbol.replace(/USDT$/, '')}: ${r2.executedQty} at ${r2.avgPrice}, order #${r2.orderId}. The rest keeps its stop.`)
+    } catch (e) {
+      await d.tg.answer(q.id, `Not done: ${(e as Error).message}`.slice(0, 190))
+    }
+    return c.json({ ok: true })
   })
   return r
 }

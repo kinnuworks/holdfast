@@ -118,7 +118,7 @@ export class Session {
   }
 
   /** Places the plan's new stops. Same planId twice places nothing new (client ids are fixed). */
-  async arm(planId: string): Promise<{ placed: AlgoOrder[]; kept: string[] }> {
+  async arm(planId: string): Promise<{ placed: AlgoOrder[]; kept: string[]; cap: number; symbols: string[] }> {
     const s = this.plans.get(planId)
     if (!s) throw new Error('That plan is gone. Ask for a new one.')
     if (this.now() > s.expires) { this.plans.delete(planId); throw new Error('That plan is more than two minutes old. Prices moved; ask for a new one.') }
@@ -140,6 +140,6 @@ export class Session {
     }
     this.plans.delete(planId)
     this.cached = null
-    return { placed, kept: s.plan.lines.filter(l => l.action === 'keep').map(l => l.symbol) }
+    return { placed, kept: s.plan.lines.filter(l => l.action === 'keep').map(l => l.symbol), cap: s.plan.cap, symbols: s.plan.lines.map(l => l.symbol) }
   }
 }
