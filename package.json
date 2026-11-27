@@ -1,0 +1,14 @@
+{
+  "name": "headsup-g2",
+  "private": true,
+  "type": "module",
+  "workspaces": ["app", "server"],
+  "scripts": {
+    "dev": "npm run dev -w app",
+    "build": "npm run build -w app && npm run build -w server",
+    "start": "npm run start -w server",
+    "typecheck": "npm run typecheck -w app && npm run typecheck -w server",
+    "test": "npm test -w app && npm test -w server"
+  },
+  "engines": { "node": ">=20" }
+}
