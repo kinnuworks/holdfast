@@ -1,0 +1,95 @@
+{
+ "rows": 10260,
+ "report": [
+  {
+   "slice": "all leverages",
+   "positions": 10260,
+   "liquidated_in_meeting": 175,
+   "liquidated_share": 0.01705653021442495,
+   "liquidated_ci": [
+    0.014725797965391849,
+    0.019748765992004876
+   ],
+   "stops": {
+    "widest stop": {
+     "closed_first": 82,
+     "same_bar": 93,
+     "share": 0.4685714285714286,
+     "ci": [
+      0.396108544633131,
+      0.5423844643563084
+     ]
+    },
+    "cap = half the margin": {
+     "closed_first": 163,
+     "same_bar": 12,
+     "share": 0.9314285714285714,
+     "ci": [
+      0.8839808535169715,
+      0.9603423867189076
+     ]
+    }
+   }
+  },
+  {
+   "slice": "10x",
+   "positions": 5130,
+   "liquidated_in_meeting": 22,
+   "liquidated_share": 0.0042884990253411305,
+   "liquidated_ci": [
+    0.0028338409825820793,
+    0.006485001292629879
+   ],
+   "stops": {
+    "widest stop": {
+     "closed_first": 5,
+     "same_bar": 17,
+     "share": 0.22727272727272727,
+     "ci": [
+      0.10123039985248516,
+      0.4343995317522171
+     ]
+    },
+    "cap = half the margin": {
+     "closed_first": 20,
+     "same_bar": 2,
+     "share": 0.9090909090909091,
+     "ci": [
+      0.7218505315839419,
+      0.9747045710090048
+     ]
+    }
+   }
+  },
+  {
+   "slice": "20x",
+   "positions": 5130,
+   "liquidated_in_meeting": 153,
+   "liquidated_share": 0.02982456140350877,
+   "liquidated_ci": [
+    0.025510030500199322,
+    0.034842721197720944
+   ],
+   "stops": {
+    "widest stop": {
+     "closed_first": 77,
+     "same_bar": 76,
+     "share": 0.5032679738562091,
+     "ci": [
+      0.42493896620853044,
+      0.5814368989964932
+     ]
+    },
+    "cap = half the margin": {
+     "closed_first": 143,
+     "same_bar": 10,
+     "share": 0.934640522875817,
+     "ci": [
+      0.8838761830582917,
+      0.9641138892098424
+     ]
+    }
+   }
+  }
+ ]
+}
