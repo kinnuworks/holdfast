@@ -57,6 +57,18 @@ On G2, run `npx evenhub qr --url "http://<your-computer's-ip>:8787/?token=pick-a
 
 `./check.sh` runs the type checks, the unit tests, the build, and a walk through the demo path in the official simulator against the Binance demo account.
 
+## Evidence
+
+Evidence, stated plainly: no real users yet; it was built for this hackathon. Instead: a back-test on Binance USDⓈ-M mark prices (2025-2026) against an exchange-style margin warning and a fixed distance alert, test orders on a Binance demo account we control, and our own break test of the main claim. Each one reruns from the repo with one command.
+
+> Claim: Holdfast's liquidation warning gave at least 5 minutes' notice on 2,816 of 3,230 liquidations of synthetic positions on the 19 most volatile days of 2025-2026.
+> Evidence type: Back-test on public data (Binance USDⓈ-M mark prices, 2025-2026), not real users.
+> Data: Binance USDⓈ-M 1-minute mark prices for BTC, ETH and SOL (https://fapi.binance.com, public), on the 19 most volatile days between 2025-01-01 and 2026-11-26, picked by a rule fixed before the run; 10,260 synthetic isolated positions at 10x and 20x. Baseline: an exchange-style margin warning at an 80% margin ratio warns 5 minutes ahead on 244 of 3,230 (7.6%); a fixed "within 5% of liquidation" alert on 3,145 of 3,230 (97.4%), but it also warns on 64.7% of positions that aren't liquidated within the next hour.
+> Result: 87.2% (95% interval 86.0% to 88.3%), median notice 51 minutes; it warned on 25.1% of positions that weren't liquidated within the hour.
+> Rerun: `python3 -I evidence/backtest.py select && python3 -I evidence/backtest.py download && python3 -I evidence/backtest.py fetch-brackets && python3 -I evidence/backtest.py run` at commit c20e374 (the plan was committed first, at 9614dad). Limits: synthetic positions on real prices; 1-minute bars, so nothing inside a minute; first margin tier only; fees and funding ignored.
+
+Limits, in numbers: zero real users; the warning's hit rate is 86.0% to 88.3% at 95%; the data covers 2025 and 2026 only. The next real test is a forward run on live demo positions through a volatile week, counting how many liquidations get at least 5 minutes' notice; below 80% would mean the rule needs rework.
+
 ## What doesn't work yet
 - Everything runs on Binance's demo exchange with demo money, never a live account.
 - Only Binance USDⓈ-M futures in one-way mode. Hedge mode, spot and other exchanges aren't supported yet.
