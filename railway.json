@@ -7,11 +7,6 @@
   "deploy": {
     "startCommand": "npm start",
     "healthcheckPath": "/api/health",
-    "restartPolicyType": "ON_FAILURE",
-    "multiRegionConfig": {
-      "sin": {
-        "numReplicas": 1
-      }
-    }
+    "restartPolicyType": "ON_FAILURE"
   }
 }
