@@ -73,3 +73,12 @@ describe('PnL on the card', () => {
     expect(body).toContain('Open PnL -$9')
   })
 })
+
+describe('stops clamped at liquidation', () => {
+  it('says a one-minute crash can still beat a stop this close (meeting back-test: 93 of 175 in the same minute)', () => {
+    const body = render(FIXTURES['readback-near-liquidation']).boxes[1].text
+    expect(body).toContain('Stops sit just inside liquidation (-$157).')
+    expect(body).toContain('A one-minute crash can still beat them.')
+    for (const line of body.split('\n')) expect(line.length).toBeLessThanOrEqual(45)
+  })
+})
