@@ -1,0 +1,136 @@
+/* Holdfast's look, built on Cora's system (cora.computer): one continuous painting from a
+   blue sky down to a harbour, framed by a thin white border; a light serif for headlines,
+   Switzer for everything else; white product cards and outlined pill buttons on the painting.
+   The paintings are our own. */
+:root {
+  --paper: #ffffff; --sheet: #ffffff; --sheet-2: #f2f6fc;
+  --ink: #1d1b20; --ink-2: #2b2b2b; --ink-3: #5f5f5f;
+  --rule: #ebebeb; --rule-strong: #7d7d7d;
+  --sky: #117bc8; --sky-deep: #0b5fa0;
+  --act: #0f72bb; --on-act: #ffffff; --act-ink: #0b5fa0; --focus: #0a2540;
+  --font-display: "Source Serif 4", Georgia, serif; --font-heading: var(--font-display);
+  --font-body: "Switzer", system-ui, sans-serif; --font-ui: "Switzer", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --fs-body: 18px; --lh-body: 1.35; --weight-display: 300;
+  --frame: 15px;
+}
+
+/* The scene: the painting runs the full height inside a thin white frame. */
+body { background: #fff; }
+.hf { padding: 0 var(--frame); background: #fff; }
+.scene { position: relative; color: #fff; background: #fff; overflow: hidden; --art-h: max(56.3vw, 800px); }
+.sky { position: relative; padding: 0 0 64px; isolation: isolate; }
+/* The painting fills the top, then its clouds fade into a white band, as Cora's do. */
+.sky::before { content: ""; position: absolute; inset: 0 0 auto 0; height: var(--art-h); z-index: -2; background: url(/design/img/sky-day.jpg) center bottom / cover no-repeat, var(--sky); }
+.sky::after { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--art-h) - 220px); height: 220px; z-index: -1; background: linear-gradient(rgb(255 255 255 / 0), #fff 92%); }
+
+.top { display: flex; justify-content: space-between; align-items: flex-start; padding: 15px 15px 0; }
+.stamp { display: inline-block; padding: 6px; text-decoration: none; background: radial-gradient(circle at 4px 4px, transparent 2.4px, #fff 2.9px) -4px -4px / 8px 8px; }
+.stamp span { display: block; padding: 9px 14px 11px; background: url(/design/img/sky-day.jpg) 92% 78% / 900px auto; color: #fff; font-family: var(--font-body); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; text-shadow: 0 1px 2px rgb(0 40 90 / 0.55); }
+.pills { display: flex; padding: 3px; border-radius: 999px; background: #fff; }
+.pill { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 999px; color: #111; text-decoration: none; font-size: 20px; }
+.pill--solid { background: var(--act); color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+
+.hero { text-align: center; padding: 0 24px; }
+h1 { font-family: var(--font-display); font-weight: 300; font-size: clamp(36px, 3.9vw, 56px); line-height: 1.12; letter-spacing: 0; color: #fff; margin: -6px auto 0; text-shadow: 0 1px 24px rgb(0 50 110 / 0.25); }
+.hero__sub { font-size: 20px; margin: 16px auto 0; max-width: 52ch; color: #fff; }
+.hero__why { font-size: 20px; margin: 6px auto 0; max-width: 64ch; color: #fff; }
+.hero__act { margin-top: 24px; display: flex; justify-content: center; }
+.hero__act .hf-key--hold { height: 50px; padding: 0 26px; border-radius: 999px; background: #fff; color: #111; font-size: 20px; font-weight: 500; box-shadow: 0 12px 26px -12px rgb(0 40 90 / 0.6); transition: transform var(--dur-1), background var(--dur-1); }
+.hero__act .hf-key--hold:hover { transform: translateY(-1px); }
+.hero__act .hf-key--hold.held { background: #e3eefb; transform: scale(0.98); }
+.hero__act .hf-key--hold .hf-key__hint { color: #3c3c3c; }
+
+/* The window: a white bezel around a crop of the same sky, the live lens floating in it. */
+.window { position: relative; max-width: 940px; margin: 40px auto 0; padding: 14px; border-radius: 30px; background: rgb(255 255 255 / 0.94); box-shadow: 0 0 0 5px rgb(218 218 218 / 0.55), 0 40px 80px -36px rgb(0 40 90 / 0.7); }
+.window__inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 250px; grid-template-areas: "title title" "stage side"; gap: 0 20px; align-items: start; border-radius: 18px; overflow: hidden; padding: 18px 22px 22px; background: url(/design/img/sky-day.jpg) 60% 100% / 160% auto, var(--sky-deep); }
+.window__stage { grid-area: stage; }
+.window__title { grid-area: title; margin: 0 0 14px; text-align: center; font-family: var(--font-display); font-style: italic; font-size: 20px; color: #fff; text-shadow: 0 1px 8px rgb(0 40 90 / 0.4); }
+.hf-screen { --lens-max: 1.15; --lens-r: 12px; }
+.hf-screen .lens { box-shadow: 0 26px 50px -18px rgb(0 20 50 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.12); }
+.receipt { grid-area: side; padding: 16px; border-radius: 12px; background: #fff; color: var(--ink-2); box-shadow: 0 10px 30px -14px rgb(0 30 70 / 0.5); }
+.receipt__head { margin: 0 0 10px; font-family: var(--font-display); font-size: 20px; color: #000; }
+.receipt .hf-keys { flex-direction: column; }
+.receipt .hf-key { justify-content: flex-start; }
+.receipt .hf-key { height: 38px; padding: 0 16px; border-radius: 999px; background: #f2f6fc; color: #111; font-size: 15px; font-weight: 500; box-shadow: inset 0 0 0 1px #dbe5f2; }
+.receipt .hf-key:hover { background: #e5eefa; }
+.receipt .hf-key .icon { width: 14px; height: 14px; }
+.receipt__note { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.4; color: var(--ink-3); }
+.receipt .hf-ids { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); gap: 6px; }
+.receipt .hf-ids__label { font-family: var(--font-display); font-size: 20px; line-height: 1.15; color: #000; }
+.receipt .hf-ids code { font-size: 15px; color: var(--act-ink); background: #f2f6fc; padding: 2px 8px; border-radius: 6px; }
+/* The moment the stops land on the exchange. */
+[data-placed] .receipt { animation: landed var(--dur-signature) var(--ease-move); }
+@keyframes landed { from { transform: translateY(10px); box-shadow: 0 0 0 0 rgb(61 255 110 / 0.6), 0 10px 30px -14px rgb(0 30 70 / 0.5); } to { transform: none; box-shadow: 0 0 0 10px rgb(61 255 110 / 0), 0 10px 30px -14px rgb(0 30 70 / 0.5); } }
+[data-motion="reduce"] [data-placed] .receipt { animation: none; }
+
+/* The cloud band: sourced facts on white cards. */
+.band { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1160px; margin: 0 auto; padding: 8px 24px 40px; }
+.source { margin: 0; padding: 18px 20px; border-radius: 12px; background: #fff; color: var(--ink-2); box-shadow: 0 10px 30px -16px rgb(0 30 70 / 0.45); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.source blockquote { margin: 0; font-size: 16px; line-height: 1.4; color: #111; }
+.source figcaption { font-size: 14px; color: var(--ink-3); }
+.source a { color: var(--ink-3); }
+
+/* The middle: back into the sky, with the painting's clouds drifting on the right. */
+.mid { position: relative; isolation: isolate; background: linear-gradient(#fff 0, #d7e9f7 90px, #4aa1dc 260px, var(--sky) 520px, #1a86cf 75%, #2a90d4); }
+.mid::before { content: ""; position: absolute; z-index: -1; right: 0; top: 420px; width: min(48%, 680px); height: 1240px; background: url(/design/img/clouds.jpg) right center / cover no-repeat;
+  -webkit-mask: linear-gradient(to right, transparent, #000 45%), linear-gradient(transparent, #000 18%, #000 78%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(to right, transparent, #000 45%) intersect, linear-gradient(transparent, #000 18%, #000 78%, transparent); }
+/* Feature sections: words on the left, a white card with the real card on the right. */
+.feature { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 620px); justify-content: center; align-items: center; gap: 72px; padding: 120px 40px; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 2.5vw, 36px); line-height: 1.15; color: #fff; margin: 0; }
+.feature__text p { font-size: 20px; line-height: 1.35; margin: 8px 0 0; color: #fff; }
+.ghost { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; height: 54px; padding: 0 30px; border-radius: 999px; border: 2px solid rgb(255 255 255 / 0.75); color: #fff; text-decoration: none; font-size: 20px; font-weight: 600; }
+.ghost .icon { width: 18px; height: 18px; }
+.ghost:hover { background: rgb(255 255 255 / 0.12); }
+.feature__card, .quiet__card { padding: 8px; border-radius: 14px; background: #fff; box-shadow: 0 18px 40px -20px rgb(0 30 70 / 0.6); }
+.mini { --lens-max: 1.1; --lens-r: 8px; }
+.quiet { text-align: center; padding: 80px 24px 140px; }
+.quiet p { font-size: 20px; max-width: 46ch; margin: 10px auto 0; color: #fff; }
+.quiet__card { max-width: 620px; margin: 36px auto 0; }
+
+/* The harbour: the painting continues below the sky. */
+.land { position: relative; padding: 120px 0 0; background: url(/design/img/harbour.jpg) center top / cover no-repeat, #c99a45; }
+.land::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 160px; background: linear-gradient(#2a90d4, rgb(42 144 212 / 0)); pointer-events: none; }
+.how { position: relative; text-align: center; padding: 0 24px 40px; }
+.how h2 { text-shadow: 0 1px 16px rgb(60 40 10 / 0.35); }
+.how__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 320px)); justify-content: center; gap: 16px; margin-top: 28px; text-align: left; }
+.how__card { padding: 8px 8px 22px; border-radius: 24px; background: #fff; color: var(--ink-2); box-shadow: 0 18px 40px -22px rgb(60 40 10 / 0.6); }
+.how__art { height: 150px; border-radius: 16px; display: grid; place-items: center; color: #fff; background: url(/design/img/sky-day.jpg) 70% 40% / 300% auto, var(--sky); }
+.how__art .icon { width: 56px; height: 56px; stroke-width: 1.2; filter: drop-shadow(0 4px 10px rgb(0 40 90 / 0.35)); }
+.how__card h3 { font-family: var(--font-body); font-weight: 500; font-size: 20px; line-height: 1.2; color: #111; margin: 18px 14px 0; }
+.how__card p { font-size: 15px; line-height: 1.45; color: var(--ink-3); margin: 8px 14px 0; }
+.ghost--center { border-color: #fff; background: rgb(90 60 20 / 0.28); }
+.real { position: relative; max-width: 820px; margin: 72px auto 0; padding: 28px 32px 30px; border-radius: 18px; background: rgb(40 28 12 / 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18); }
+.real h2 { text-align: center; }
+.real ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+.real li { position: relative; padding-left: 22px; font-size: 16px; line-height: 1.4; color: #fff; }
+.real li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 9px; height: 9px; border-radius: 50%; background: #3dff6e; box-shadow: 0 0 0 3px rgb(61 255 110 / 0.2); }
+.real__hint { font-size: 15px; color: rgb(255 255 255 / 0.9); margin: 18px 0 0; text-align: center; max-width: none; }
+.foot { position: relative; display: flex; justify-content: space-between; gap: 16px; margin-top: 120px; padding: 22px 32px; font-size: 15px; color: #fff; background: rgb(40 28 12 / 0.55); }
+.foot a { color: #fff; }
+
+@media (max-width: 860px) {
+  :root { --frame: 8px; }
+  .top { padding: 12px 8px 0; }
+  .pill { font-size: 16px; height: 36px; padding: 0 14px; }
+  .stamp span { font-size: 18px; padding: 8px 10px; }
+  h1 { margin-top: 24px; }
+  .hero__sub { font-size: 18px; }
+  .hero__why { font-size: 16px; }
+  .window { margin: 28px 6px 0; padding: 8px; border-radius: 22px; }
+  .window__inner { padding: 14px 10px 14px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "stage" "side"; }
+  .receipt { margin-top: 14px; }
+  .receipt .hf-keys { flex-direction: row; }
+  .scene { --art-h: 1180px; }
+  .mid::before { width: 70%; top: 300px; opacity: 0.6; }
+  .mid { background: linear-gradient(#fff 0, #9fcbee 60px, #3d98d8 140px, var(--sky) 260px, #1a86cf 75%, #2a90d4); }
+  .mid .feature:first-child { padding-top: 120px; }
+  .receipt { padding: 12px 10px; }
+  .band { grid-template-columns: minmax(0, 1fr); padding: 8px 14px 24px; }
+  .feature { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 64px 16px; }
+  .how__cards { grid-template-columns: minmax(0, 1fr); }
+  .real { margin: 48px 12px 0; padding: 22px 18px; }
+  .real ul { grid-template-columns: minmax(0, 1fr); }
+  .foot { flex-direction: column; margin-top: 72px; }
+}
+.receipt__note:empty { display: none; }

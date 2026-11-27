@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: "Source Serif 4"; font-weight: 300 400; src: url(source-serif-4-normal-300-latin.woff2) format("woff2"); }
+@font-face { font-family: "Switzer"; font-weight: 400; src: url(switzer-normal-400.woff2) format("woff2"); }
+@font-face { font-family: "Switzer"; font-weight: 500; src: url(switzer-normal-500.woff2) format("woff2"); }
+html, body { margin: 0; }
+body { width: var(--w); height: var(--h); overflow: hidden; font-family: "Switzer", sans-serif; color: #fff;
+  background: url(sky-day.jpg) var(--bgpos, 50% 100%) / cover no-repeat, #117bc8; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+h1 { font-family: "Source Serif 4", serif; font-weight: 300; margin: 0; text-align: center; text-shadow: 0 1px 24px rgb(0 50 110 / 0.3); }
+.win { padding: 12px; border-radius: 26px; background: rgb(255 255 255 / 0.94); box-shadow: 0 0 0 5px rgb(218 218 218 / 0.55), 0 30px 60px -30px rgb(0 40 90 / 0.7); }
+.win img { display: block; border-radius: 12px; background: #000; }
+.note { font-size: 15px; margin-top: 18px; text-shadow: 0 1px 8px rgb(0 40 90 / 0.5); }
+.step { font-size: 16px; font-weight: 500; letter-spacing: 0.02em; opacity: 0.95; margin-bottom: 8px; }
+.row { display: flex; gap: 28px; align-items: center; }
+.arrow { font-family: "Source Serif 4", serif; font-size: 64px; font-weight: 300; text-shadow: 0 1px 16px rgb(0 40 90 / 0.4); }
+</style></head><body><main id="m"></main><script>
+const q = new URLSearchParams(location.search)
+const mode = q.get('mode')
+const frames = ['walk-00-meeting-card', 'walk-01-read-back', 'walk-02-on-exchange']
+const titles = ['The card, five minutes before', 'One spoken cap, read back', 'One tap: the stops rest on Binance']
+const m = document.getElementById('m')
+if (mode === 'gif') {
+  const i = Number(q.get('step') ?? 0)
+  document.body.style.setProperty('--w', '960px'); document.body.style.setProperty('--h', '540px')
+  m.outerHTML = `<p class="step">${i + 1} of 3</p><h1 style="font-size:40px">${titles[i]}</h1>
+    <div class="win" style="margin-top:22px"><img src="frames/${frames[i]}.png" width="691" height="346" alt=""></div>
+    <p class="note">Real frames from the Even Hub simulator, on our Binance demo account</p>`
+} else {
+  const w = Number(q.get('w') ?? 1280), h = Number(q.get('h') ?? 720)
+  document.body.style.setProperty('--w', w + 'px'); document.body.style.setProperty('--h', h + 'px')
+  m.outerHTML = `<h1 style="font-size:${Math.round(h * 0.083)}px;line-height:1.08">Five minutes before a meeting.<br>Which trade has no stop?</h1>
+    <div class="row" style="margin-top:${Math.round(h * 0.05)}px">
+      <div class="win"><img src="frames/${frames[0]}.png" width="${Math.round(w * 0.36)}" alt=""></div>
+      <span class="arrow">→</span>
+      <div class="win"><img src="frames/${frames[2]}.png" width="${Math.round(w * 0.36)}" alt=""></div>
+    </div>`
+}
+</script></body></html>

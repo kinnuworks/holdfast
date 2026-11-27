@@ -1,0 +1,37 @@
+/* Shared pieces of the preview page: the lens, its fit, the keys, the order IDs.
+   Each direction styles the page around them in design/directions.css. */
+
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink-2); font-family: var(--font-body); font-size: var(--fs-body); line-height: var(--lh-body); }
+#app { min-height: 100vh; }
+
+/* The glasses display: green on black at its real 576 x 288, scaled as one piece. */
+.hf-screen { min-width: 0; }
+.lens-fit { --s: 1; width: calc(576px * var(--s)); height: calc(288px * var(--s)); position: relative; margin-inline: auto; }
+.lens {
+  position: absolute; left: 0; top: 0; transform: scale(var(--s)); transform-origin: 0 0;
+  background: #000; color: #3dff6e; overflow: hidden; border-radius: calc(var(--lens-r, 10px) / var(--s));
+}
+.lens .box {
+  position: absolute; box-sizing: border-box; padding: 4px; white-space: pre-wrap; overflow: hidden;
+  font-family: "Barlow Semi Condensed", "Arial Narrow", sans-serif; font-weight: 300; font-size: 20px; line-height: 27px; letter-spacing: 0.035em;
+}
+.lens .box[data-brightness="4"] { color: #3dff6e; }
+.lens .box[data-brightness="3"] { color: #33d65c; }
+.lens .box[data-brightness="2"] { color: #2aae4b; }
+.lens .box[data-brightness="1"] { color: #218a3b; }
+.lens .box[data-brightness="0"] { color: #17662b; }
+.mini { min-width: 0; }
+
+/* Keys that stand in for the ring and the temple. */
+.hf-key { display: inline-flex; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; white-space: nowrap; }
+.hf-key__icon { display: inline-grid; place-items: center; }
+.hf-key .icon { width: 18px; height: 18px; }
+.hf-key__hint { font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; opacity: 0.75; }
+.hf-keys { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Order IDs the exchange returned. */
+.hf-ids:empty { display: none; }
+.hf-ids { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.hf-ids__label { flex-basis: 100%; }
+.hf-ids code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 14px; }
