@@ -17,7 +17,7 @@ export type View =
 const sym = (s: string) => s.replace(/USDT$/, '')
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
 const price = (n: number) => (n >= 10 ? n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : n.toPrecision(4))
-const hhmm = (d: Date) => d.toISOString().slice(11, 16)
+const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` // the wearer's local time
 
 function card(head: string, body: string, foot: string): Screen {
   const boxes: Box[] = [
@@ -60,7 +60,7 @@ export function render(v: View): Screen {
     case 'readback': {
       const lines = v.plan.lines.map(l => `${sym(l.symbol)}  ${l.action === 'keep' ? 'keep stop' : 'stop'} ${price(l.stop)}  -${money(l.lossAtStop)}`)
       const note = v.plan.lines.some(l => l.nearLiquidation)
-        ? `Liquidation comes first below that, so the most\nyou can lose is ${money(v.plan.totalLoss)} of your ${money(v.plan.cap)}.`
+        ? `Liquidation sits just past these stops, so the\nmost you can lose is ${money(v.plan.totalLoss)} of your ${money(v.plan.cap)}.`
         : 'all stops on mark, close-only'
       return card(`YOUR PLAN  cap ${money(v.plan.cap)}`, `${lines.slice(0, 3).join('\n')}\n${note}`, 'Tap: put on exchange   Swipe down: cancel')
     }
