@@ -21,6 +21,7 @@ class TestExchange implements Exchange {
     this.algos.push(a)
     return a
   }
+  async cancelAlgo(algoId: number) { this.algos = this.algos.filter(a => a.algoId !== algoId); return {} }
   async reduceMarket(o: { symbol: string; positionSide: 1 | -1; quantity: string; clientOrderId: string }) {
     return { orderId: 7, status: 'FILLED', avgPrice: '3600', executedQty: o.quantity }
   }
@@ -70,5 +71,16 @@ describe('close half', () => {
     const s = new Session(new TestExchange(), async () => filters)
     const r = await s.closeHalf('ETHUSDT')
     expect(r.executedQty).toBe('1.000')
+  })
+})
+
+describe('demo reset', () => {
+  it('removes only the stops Holdfast placed', async () => {
+    const ex = new TestExchange()
+    const s = new Session(ex, async () => filters)
+    const { planId } = await s.propose(300)
+    await s.arm(planId!)
+    expect(await s.resetDemo()).toBe(1)
+    expect(ex.algos.map(a => a.clientAlgoId)).toEqual(['x'])
   })
 })

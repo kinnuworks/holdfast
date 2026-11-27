@@ -70,7 +70,7 @@ describe('sample calendar', () => {
   it('always has the next sample meeting within 30 minutes, labelled as a sample', () => {
     const now = new Date('2026-11-30T08:41:10Z')
     const next = upcomingMeetings(sampleIcs(now), now)[0]
-    expect(next.title).toBe('Sample: product sync')
+    expect(next.title).toBe('Sample: call with Dana')
     expect(next.start.toISOString()).toBe('2026-11-30T09:00:00.000Z')
   })
 })

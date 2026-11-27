@@ -15,6 +15,7 @@ const app = buildApp({
   session,
   token: process.env.HOLDFAST_TOKEN,
   icsUrl: process.env.HOLDFAST_ICS_URL,
+  demo: process.env.HOLDFAST_DEMO === '1',
   closes: s => closedMarkCloses(s, 6, base),
   transcribe: transcribePcm,
 })

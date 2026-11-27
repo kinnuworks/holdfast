@@ -8,6 +8,7 @@ export type HoldfastDeps = {
   session: Session | null            // null when no exchange key is configured
   token: string | undefined          // the paired glasses send this as a Bearer token
   icsUrl?: string
+  demo?: boolean                     // the public demo account: allows /demo-reset
   closes: (symbol: string) => Promise<number[]>
   transcribe?: (pcm: Uint8Array) => Promise<string>
   now?: () => Date
@@ -22,6 +23,13 @@ export function holdfastRoutes(d: HoldfastDeps) {
     await next()
   })
   r.onError((err, c) => c.json({ error: err.message }, 502))
+
+  r.get('/config', c => c.json({ demo: !!d.demo }))
+
+  r.post('/demo-reset', async c => {
+    if (!d.demo) return c.json({ error: 'only on the public demo account' }, 403)
+    return c.json({ removed: await d.session!.resetDemo() })
+  })
 
   r.get('/state', async c => {
     const now = d.now?.() ?? new Date()

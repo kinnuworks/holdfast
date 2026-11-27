@@ -10,6 +10,7 @@ export interface Exchange {
   openAlgoOrders(symbol?: string): Promise<AlgoOrder[]>
   placeCloseStop(o: { symbol: string; positionSide: 1 | -1; trigger: number; clientAlgoId: string }): Promise<AlgoOrder>
   reduceMarket(o: { symbol: string; positionSide: 1 | -1; quantity: string; clientOrderId: string }): Promise<{ orderId: number; status: string; avgPrice: string; executedQty: string }>
+  cancelAlgo(algoId: number): Promise<unknown>
 }
 
 /** Half the position, rounded down to the lot step (never more than half). */
@@ -69,6 +70,13 @@ export class Session {
     const qty = halfQty(p.qty, filters[symbol].stepSize)
     if (Number(qty) <= 0) throw new Error(`${symbol} is too small to halve.`)
     return this.ex.reduceMarket({ symbol, positionSide: p.side, quantity: qty, clientOrderId: `hf-half-${symbol}-${this.now()}`.slice(0, 36) })
+  }
+
+  /** Public demo only: removes the stops Holdfast placed (client ids "hf-"), so the next visitor starts unprotected. */
+  async resetDemo(): Promise<number> {
+    const ours = (await this.ex.openAlgoOrders()).filter(a => a.clientAlgoId.startsWith('hf-'))
+    for (const a of ours) await this.ex.cancelAlgo(a.algoId)
+    return ours.length
   }
 
   /** Places the plan's new stops. Same planId twice places nothing new (client ids are fixed). */

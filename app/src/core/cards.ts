@@ -49,7 +49,7 @@ export function render(v: View): Screen {
       const body = v.positions.length ? v.positions.slice(0, 4).map(positionLine).join('\n') : 'No open positions.'
       const unprotected = v.positions.some(p => p.existingStop === undefined)
       const foot = !v.positions.length ? ''
-        : v.lastCap ? `Tap: cap ${money(v.lastCap)} again   Hold: say a cap`
+        : v.lastCap ? `Tap: use your ${money(v.lastCap)} cap   Hold: say one`
         : unprotected ? 'Hold ring and say your loss cap' : 'All positions have stops'
       return card(head.slice(0, 44), body, foot)
     }

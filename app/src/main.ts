@@ -62,7 +62,14 @@ if (bridge) {
   const out = new WebRenderer(root)
   const { server, token } = await config(webStore)
   const typed = async () => window.prompt('Say your plan (typed in this browser preview), e.g. "cap my loss at three hundred"')
-  const ctl = new Controller(new Api(server, token ?? ''), s => out.render(checked(s)), { typed, store: webStore })
+  const api = new Api(server, token ?? '')
+  const ctl = new Controller(api, s => out.render(checked(s)), { typed, store: webStore })
+  // On the public demo account every visit starts from an unprotected position.
+  const demo = await api.config().then(c => c.demo, () => false)
+  if (demo) {
+    await api.resetDemo().catch(e => console.error('demo reset failed', e))
+    out.setNote('Live on our Binance demo account (demo money): the stops you place are real orders on Binance\'s demo exchange. The meeting comes from a sample calendar.')
+  }
   out.setInputHandler(input => {
     console.log(`INPUT ${input.kind} ${input.source}`)
     void ctl.onInput(input)

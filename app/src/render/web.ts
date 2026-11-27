@@ -5,6 +5,7 @@ import { DISPLAY_H, DISPLAY_W, type Input, type Screen } from '../core/screen'
 // temple touchpad and the R1 ring.
 export class WebRenderer {
   private lens: HTMLDivElement
+  private note: HTMLParagraphElement
 
   constructor(root: HTMLElement, private onInputCb: (input: Input) => void = () => {}) {
     root.innerHTML = ''
@@ -15,14 +16,19 @@ export class WebRenderer {
     Object.assign(this.lens.style, { width: `${DISPLAY_W}px`, height: `${DISPLAY_H}px` })
     const controls = document.createElement('div')
     controls.className = 'controls'
-    const buttons: [string, Input['kind']][] = [['Up', 'up'], ['Tap', 'tap'], ['Down', 'down'], ['Double tap', 'double'], ['Hold', 'long']]
+    const hint = document.createElement('p')
+    hint.className = 'hint'
+    hint.textContent = 'These buttons stand in for the R1 ring and the temple touchpad. In this browser preview, Hold asks you to type what you would say.'
+    const buttons: [string, Input['kind']][] = [['Tap', 'tap'], ['Hold to speak', 'long'], ['Swipe down', 'down']]
     for (const [label, kind] of buttons) {
       const btn = document.createElement('button')
       btn.textContent = label
       btn.addEventListener('click', () => this.onInputCb({ kind, source: 'keyboard' }))
       controls.append(btn)
     }
-    root.append(this.lens, controls)
+    this.note = document.createElement('p')
+    this.note.className = 'hint'
+    root.append(this.lens, controls, hint, this.note)
     window.addEventListener('keydown', e => {
       const map: Record<string, Input['kind']> = { Enter: 'tap', ' ': 'tap', ArrowUp: 'up', ArrowDown: 'down', Escape: 'double', h: 'long' }
       const kind = map[e.key]
@@ -31,6 +37,8 @@ export class WebRenderer {
   }
 
   setInputHandler(cb: (input: Input) => void) { this.onInputCb = cb }
+
+  setNote(text: string) { this.note.textContent = text }
 
   render(screen: Screen) {
     this.lens.innerHTML = ''

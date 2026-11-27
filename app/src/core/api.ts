@@ -18,6 +18,9 @@ export class Api {
     return body as T
   }
 
+  config() { return this.call<{ demo: boolean }>('/config') }
+  resetDemo() { return this.call<{ removed: number }>('/demo-reset', { method: 'POST' }) }
+
   state() { return this.call<{ now: string; meeting: Meeting | null; positions: Position[] }>('/state') }
 
   plan(input: { transcript?: string; cap?: number }) {
