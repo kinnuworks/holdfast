@@ -136,3 +136,26 @@ describe('a cap the server could not read', () => {
     expect(ctl.view.kind).toBe('error')
   })
 })
+
+describe('spoken price alerts', () => {
+  it('shows the alert it set, then the alert card once when it fires, with close half for a held coin', async () => {
+    let fired: unknown[] = []
+    const { api, calls } = fakeApi({
+      plan: async () => ({ alert: { id: 'al1', symbol: 'ETHUSDT', direction: 'below', price: 3600, createdAt: 0 }, mark: 3640 }),
+      watch: async () => ({ warnings: [], alerts: fired }),
+    })
+    const ctl = new Controller(api, () => {}, { typed: async () => 'tell me if eth drops below 3600', store: memStore() })
+    await ctl.start()
+    await ctl.onInput({ kind: 'long', source: 'keyboard' })
+    expect(ctl.view.kind).toBe('alertSet')
+    await ctl.onInput({ kind: 'tap', source: 'keyboard' })
+    fired = [{ id: 'al1', symbol: 'ETHUSDT', direction: 'below', price: 3600, createdAt: 0, mark: 3598 }]
+    await ctl.tick()
+    expect(ctl.view).toMatchObject({ kind: 'alertFired', holding: true })
+    await ctl.onInput({ kind: 'tap', source: 'ring' })
+    expect(calls).toContain('half:ETHUSDT')
+    await ctl.onInput({ kind: 'tap', source: 'ring' })
+    await ctl.tick()
+    expect(ctl.view.kind).not.toBe('alertFired') // shown once
+  })
+})

@@ -8,6 +8,8 @@ export type Plan = { ok: true; cap: number; lines: StopLine[]; totalLoss: number
 export type Placed = { algoId: number; symbol: string; triggerPrice: string }
 export type Fill = { symbol: string; side: string; qty: number; price: number; realizedPnl: number; time: number }
 export type Recap = { since: number; fills: Fill[]; realized: number; positions: Position[] }
+export type PriceAlert = { id: string; symbol: string; direction: 'below' | 'above'; price: number; createdAt: number }
+export type FiredAlert = PriceAlert & { mark: number }
 export type Warning = { symbol: string; side: 1 | -1; minutes: number | null; distance: number }
 
 /** The server answered but refused: 4xx means the request was understood and turned down (not a lost connection). */
@@ -32,7 +34,7 @@ export class Api {
   state() { return this.call<{ now: string; meeting: Meeting | null; positions: Position[] }>('/state') }
 
   plan(input: { transcript?: string; cap?: number }) {
-    return this.call<{ planId: string | null; plan: Plan }>('/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })
+    return this.call<{ planId: string | null; plan: Plan } | { alert: PriceAlert; mark: number | null }>('/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })
   }
 
   arm(planId: string) {
@@ -43,7 +45,7 @@ export class Api {
     return this.call<Recap>(`/recap?since=${since}&symbols=${symbols.map(encodeURIComponent).join(',')}`)
   }
 
-  watch() { return this.call<{ warnings: Warning[] }>('/watch') }
+  watch() { return this.call<{ warnings: Warning[]; alerts?: FiredAlert[] }>('/watch') }
 
   closeHalf(symbol: string) {
     return this.call<{ orderId: number; executedQty: string; avgPrice: string }>('/close-half', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ symbol }) })

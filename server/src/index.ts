@@ -4,6 +4,7 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildApp } from './app.js'
 import { BinanceFutures } from './exchange/binance.js'
+import { Alerts } from './holdfast/alerts.js'
 import { checkExchangeBase } from './holdfast/guard.js'
 import { closedMarkCloses, loadFilters } from './holdfast/market.js'
 import { Notifier } from './holdfast/notifier.js'
@@ -26,7 +27,8 @@ const session = hasKey ? new Session(new BinanceFutures({
 const tgToken = process.env.TELEGRAM_BOT_TOKEN, chatId = process.env.TELEGRAM_CHAT_ID
 const tg = tgToken && chatId && session ? new Telegram(tgToken) : null
 const tgSecret = tgToken ? createHash('sha256').update(`holdfast-webhook:${tgToken}`).digest('hex').slice(0, 48) : ''
-const notifier = tg && session ? new Notifier(session, tg, chatId!, s => closedMarkCloses(s, 6, base)) : null
+const alerts = new Alerts()
+const notifier = tg && session ? new Notifier(session, tg, chatId!, s => closedMarkCloses(s, 6, base), () => Date.now(), alerts) : null
 
 const app = buildApp({
   session,
@@ -35,6 +37,8 @@ const app = buildApp({
   demo: process.env.HOLDFAST_DEMO === '1',
   closes: s => closedMarkCloses(s, 6, base),
   transcribe: transcribePcm,
+  alerts,
+  symbols: async () => new Set(Object.keys(await loadFilters(base))),
   ...(notifier ? { notifier } : {}),
 }, tg && chatId ? { tg, chatId, secret: tgSecret, session } : undefined)
 

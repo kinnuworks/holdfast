@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
+import { parseAlert, type Alerts } from './alerts.js'
 import { fetchIcs, upcomingMeetings, type Meeting } from './calendar.js'
 import { RateLimit, Slots, tokenMatches } from './guard.js'
 import { parseSpokenPlan } from './parse.js'
@@ -17,6 +18,9 @@ export type HoldfastDeps = {
   transcribe?: (pcm: Uint8Array) => Promise<string>
   now?: () => Date
   notifier?: Notifier
+  alerts?: Alerts
+  /** Symbols the exchange lists, for spoken alerts on coins without a nickname. */
+  symbols?: () => Promise<Set<string>>
   /** Calls per minute per address on /api/hf (default 120). */
   rateLimit?: number
 }
@@ -66,7 +70,18 @@ export function holdfastRoutes(d: HoldfastDeps) {
       if (typeof body.cap !== 'number' || !Number.isFinite(body.cap) || body.cap <= 0 || body.cap > MAX_CAP) return c.json({ error: 'the cap must be a positive number of dollars' }, 422)
       cap = body.cap
     } else {
-      const parsed = parseSpokenPlan(typeof body.transcript === 'string' ? body.transcript.slice(0, 500) : '')
+      const said = typeof body.transcript === 'string' ? body.transcript.slice(0, 500) : ''
+      // "Tell me if ETH drops below sixteen hundred" is an alert, not a cap.
+      if (d.alerts) {
+        const listed = d.symbols ? await d.symbols() : new Set<string>()
+        const alert = parseAlert(said, sym => listed.has(sym))
+        if (alert && 'error' in alert) return c.json({ error: alert.error }, 422)
+        if (alert) {
+          const [mark] = (await d.closes(alert.symbol)).slice(-1)
+          return c.json({ alert: d.alerts.add(alert), mark: mark ?? null })
+        }
+      }
+      const parsed = parseSpokenPlan(said)
       if ('error' in parsed) return c.json({ error: parsed.error }, 422)
       if (parsed.cap > MAX_CAP) return c.json({ error: 'that cap is larger than Holdfast handles' }, 422)
       cap = parsed.cap
@@ -93,7 +108,14 @@ export function holdfastRoutes(d: HoldfastDeps) {
       const w = liquidationWarning(p.side, p.liq, await d.closes(p.symbol))
       if (w) warnings.push({ symbol: p.symbol, side: p.side, ...w })
     }
-    return c.json({ warnings })
+    let alerts: unknown[] = []
+    if (d.alerts) {
+      const marks: Record<string, number> = {}
+      for (const sym of d.alerts.symbols()) { const [m] = (await d.closes(sym)).slice(-1); if (m !== undefined) marks[sym] = m }
+      d.alerts.check(marks)
+      alerts = d.alerts.recent()
+    }
+    return c.json({ warnings, alerts })
   })
 
   r.get('/recap', async c => {

@@ -1,5 +1,5 @@
 // The Holdfast loop: what the glasses show and what each gesture does.
-import { ApiError, type Api, type Warning } from './api'
+import { ApiError, type Api, type FiredAlert, type Warning } from './api'
 import { render, type View } from './cards'
 import type { Input, Screen } from './screen'
 
@@ -20,6 +20,8 @@ export class Controller {
   private meetingEnd: Date | null = null
   private armed: { at: Date; symbols: string[]; cap: number; until: Date } | null = null
   private busy = false
+  private shownAlerts = new Set<string>()
+  private positionsHeld = new Set<string>()
   private pendingRelease = false
 
   constructor(
@@ -46,6 +48,7 @@ export class Controller {
     try {
       const s = await this.api.state()
       this.meetingEnd = s.meeting ? new Date(s.meeting.end) : null
+      this.positionsHeld = new Set(s.positions.map(p => p.symbol))
       this.set({ kind: 'idle', meeting: s.meeting, positions: s.positions, now: this.now(), lastCap: this.lastCap })
     } catch (e) {
       this.set({ kind: 'error', message: (e as Error).message })
@@ -64,9 +67,14 @@ export class Controller {
         this.set({ kind: 'recap', from: a.at, to: this.now(), recap, cap: a.cap })
         return
       }
-      const { warnings } = await this.api.watch()
+      const { warnings, alerts = [] } = await this.api.watch()
+      const fresh: FiredAlert | undefined = alerts.find(a => !this.shownAlerts.has(a.id))
       const w: Warning | undefined = warnings.sort((a, b) => (a.minutes ?? 0) - (b.minutes ?? 0))[0]
       if (w) this.set({ kind: 'warning', warning: w })
+      else if (fresh) {
+        this.shownAlerts.add(fresh.id)
+        this.set({ kind: 'alertFired', alert: fresh, holding: this.positionsHeld.has(fresh.symbol) })
+      }
       else if (this.view.kind === 'idle') await this.refresh()
     } catch (e) {
       this.set({ kind: 'error', message: (e as Error).message })
@@ -103,6 +111,7 @@ export class Controller {
       if (e instanceof ApiError && e.refused) { this.set({ kind: 'rejected', reason: e.message }); return }
       throw e
     }
+    if ('alert' in result) { this.set({ kind: 'alertSet', alert: result.alert, mark: result.mark }); return }
     const { planId, plan } = result
     if (!plan.ok || !planId) { this.set({ kind: 'rejected', reason: plan.ok ? 'Nothing to place.' : plan.reason }); return }
     this.planId = planId
@@ -168,9 +177,16 @@ export class Controller {
         if (input.kind === 'long') return this.listen()
         if (input.kind === 'tap') await this.refresh()
         return
+      case 'alertFired':
+        if (input.kind === 'tap' && v.holding) {
+          const r = await this.api.closeHalf(v.alert.symbol)
+          this.set({ kind: 'closed', symbol: v.alert.symbol, qty: r.executedQty, avgPrice: r.avgPrice, orderId: r.orderId })
+        } else if (input.kind === 'tap' || input.kind === 'down') await this.refresh()
+        return
       case 'armed':
       case 'closed':
       case 'recap':
+      case 'alertSet':
         if (input.kind === 'tap') await this.refresh()
         return
       case 'warning':

@@ -1,5 +1,5 @@
 // Every screen Holdfast shows: a head, a body and a foot, with hairlines and frames for emphasis. Pure: state in, screen out.
-import type { Meeting, Placed, Plan, Position, Recap, Warning } from './api'
+import type { FiredAlert, Meeting, Placed, Plan, Position, PriceAlert, Recap, Warning } from './api'
 import type { Box, Screen } from './screen'
 
 export type View =
@@ -14,6 +14,8 @@ export type View =
   | { kind: 'warning'; warning: Warning }
   | { kind: 'closed'; symbol: string; qty: string; avgPrice: string; orderId: number }
   | { kind: 'recap'; from: Date; to: Date; recap: Recap; cap: number | null }
+  | { kind: 'alertSet'; alert: PriceAlert; mark: number | null }
+  | { kind: 'alertFired'; alert: FiredAlert; holding: boolean }
 
 const sym = (s: string) => s.replace(/USDT$/, '')
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
@@ -113,6 +115,15 @@ export function render(v: View): Screen {
       for (const p of r.positions.filter(p => !filled.has(p.symbol))) lines.push(`${sym(p.symbol)} still open, ${p.existingStop !== undefined ? `stop ${price(p.existingStop)}` : 'NO STOP'}`)
       const used = r.realized < 0 && v.cap ? `Loss used: ${money(-r.realized)} of your ${money(v.cap)}` : r.fills.length ? `Realized: ${r.realized < 0 ? '-' : '+'}${money(Math.abs(r.realized))}` : 'Nothing filled while you were away.'
       return card(`WHILE AWAY  ${hhmm(v.from)}-${hhmm(v.to)}`, `${lines.slice(0, 3).join('\n')}\n${used}`, 'Tap: back to positions')
+    }
+    case 'alertSet': {
+      const a = v.alert
+      const away = v.mark ? `\nnow ${price(v.mark)}, ${(Math.abs(v.mark - a.price) / v.mark * 100).toFixed(1)}% away` : ''
+      return card('ALERT SET', `${sym(a.symbol)} ${a.direction} ${price(a.price)}${away}\nThe server watches it, even with the app closed.`, 'Tap: back to positions')
+    }
+    case 'alertFired': {
+      const a = v.alert
+      return card(`${sym(a.symbol)} ${a.direction.toUpperCase()} ${price(a.price)}  your alert`, `now ${price(a.mark)}`, v.holding ? 'Tap: close half   Swipe down: dismiss' : 'Tap: back to positions')
     }
     case 'closed':
       return card(`${sym(v.symbol)}  HALF CLOSED`, `${v.qty} at ${v.avgPrice}\norder #${v.orderId}\nThe rest keeps its stop.`, 'Tap: back to positions', { ticket: true })

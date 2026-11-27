@@ -28,6 +28,8 @@ export const FIXTURES: Record<string, View> = {
   armed: { kind: 'armed', placed: [{ algoId: 1000000305360526, symbol: 'ETHUSDT', triggerPrice: '3545.25' }], kept: ['BTCUSDT'], until: at(65) },
   warning: { kind: 'warning', warning: { symbol: 'ETHUSDT', side: 1, minutes: 8, distance: 0.021 } },
   'warning-close': { kind: 'warning', warning: { symbol: 'ETHUSDT', side: 1, minutes: null, distance: 0.008 } },
+  'alert-set': { kind: 'alertSet', alert: { id: 'al1', symbol: 'ETHUSDT', direction: 'below', price: 3600, createdAt: 0 }, mark: 3640 },
+  'alert-fired': { kind: 'alertFired', alert: { id: 'al1', symbol: 'ETHUSDT', direction: 'below', price: 3600, createdAt: 0, mark: 3598.4 }, holding: true },
   closed: { kind: 'closed', symbol: 'ETHUSDT', qty: '1.000', avgPrice: '3561.20', orderId: 16882899555 },
   recap: { kind: 'recap', from: at(-62), to: now, cap: 300, recap: { since: 0, realized: -191.4,
     fills: [{ symbol: 'ETHUSDT', side: 'SELL', qty: 2, price: 3545.25, realizedPnl: -191.4, time: 1 }], positions: [btc] } },
