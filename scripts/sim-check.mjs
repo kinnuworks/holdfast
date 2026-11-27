@@ -4,7 +4,7 @@
 // It boots the server with the keys from server/.env.local, opens the simulator on the
 // pairing link, saves every glasses frame to .kit/shots/walk-*.png and exits non-zero on any
 // failure. Without the exchange key it fails and says so: the demo path needs the real API.
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -88,6 +88,10 @@ try {
   // A simulator left over from an earlier run would answer on our port and show a stale app.
   const stale = await fetch(`${BASE}/api/ping`).then(() => true, () => false)
   if (stale) fail(`another simulator is already listening on ${AUTO}; close it first`)
+  // Start from a known state: remove the stops earlier runs placed (client ids "hf-"), so this walk
+  // always places real stops instead of finding them already there.
+  const reset = spawnSync('node', ['scripts/demo-reset.mjs'], { encoding: 'utf8' })
+  if (reset.status !== 0) fail(`demo reset failed: ${reset.stderr || reset.stdout}`)
   const token = randomBytes(12).toString('hex')
   start('node', ['dist/index.js'], { cwd: 'server', env: { ...env, PORT: String(PORT), HOLDFAST_TOKEN: token } })
   await until('server', async () => (await fetch(`http://127.0.0.1:${PORT}/api/health`)).ok)
@@ -106,6 +110,8 @@ try {
   await tapAndWait('on-exchange')
   const after = await api('/state', token)
   const unprotected = after.body.positions.filter(p => p.existingStop === undefined).map(p => p.symbol)
+  const placedNow = state.body.positions.filter(p => p.existingStop === undefined).length
+  if (placedNow === 0) fail('every position already had a stop before the walk, so nothing was placed')
   if (unprotected.length) fail(`after arming, these positions still have no stop on the exchange: ${unprotected.join(', ')}`)
   // The rough cut: the walk's frames as a clip (2 s each, green on black), for the README and the stranger test.
   const cut = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '0.5', '-pattern_type', 'glob', '-i', `${SHOTS}/walk-*.png`,

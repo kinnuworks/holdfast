@@ -4,12 +4,14 @@ Five minutes before a meeting, your Even G2 glasses show who you're meeting and 
 
 It needs the glasses because the moment comes in a corridor on the way into a room, where you can't stop to unlock a phone and open an exchange app. The glasses show one card and the ring confirms it.
 
+![Holdfast in the Even Hub simulator on Binance's demo exchange: the card five minutes before a meeting, the read-back of a $300 cap, and the stops placed with their order IDs](docs/holdfast-walk.gif)
+
 Live preview: https://holdfast-production-2a619835.up.railway.app (the same glasses screens in a browser, on our own Binance demo account)
 
 ## Try it in 30 seconds
 1. Open the live preview link from the submission. It carries a demo pairing token.
 2. The card shows the next meeting and the demo account's open positions.
-3. Press Hold and type a cap such as "cap my loss at 300" (the browser stands in for the glasses microphone), then press Tap. The stops go to Binance's demo exchange and the card shows their order IDs.
+3. Press and hold "Hold to speak", say a cap such as "cap my loss at three hundred", and let go (or press Tap to use the $300 cap). Press Tap on the read-back: the stops go to Binance's demo exchange and the card shows their order IDs.
 
 ## How it works
 The server reads your next meeting from a private iCal link, and your open positions and resting stops from Binance USDⓈ-M futures. The glasses show the meeting, each position, and which one has no stop.
@@ -78,5 +80,4 @@ Limits, in numbers: zero real users; the warning's hit rate is 86.0% to 88.3% at
 ## What doesn't work yet
 - Everything runs on Binance's demo exchange with demo money, never a live account.
 - Only Binance USDⓈ-M futures in one-way mode. Hedge mode, spot and other exchanges aren't supported yet.
-- The browser preview takes a typed cap instead of your voice.
 - It hasn't run on physical G2 glasses yet, only in the official simulator.
