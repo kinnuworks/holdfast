@@ -1,0 +1,148 @@
+// The Holdfast loop: what the glasses show and what each gesture does.
+import type { Api, Warning } from './api'
+import { render, type View } from './cards'
+import type { Input, Screen } from './screen'
+
+export interface Mic {
+  start(): Promise<void>
+  stop(): Promise<Uint8Array>
+}
+
+/** How the user gives a plan when there is no microphone (the browser preview). */
+export type TypedPlan = () => Promise<string | null>
+
+export type Store = { get(key: string): Promise<string | null>; set(key: string, value: string): Promise<void> }
+
+export class Controller {
+  view: View = { kind: 'loading' }
+  private planId: string | null = null
+  private lastCap: number | null = null
+  private meetingEnd: Date | null = null
+  private busy = false
+
+  constructor(
+    private api: Api,
+    private show: (s: Screen) => void,
+    private opts: { mic?: Mic; typed?: TypedPlan; store: Store; now?: () => Date },
+  ) {}
+
+  private now() { return this.opts.now?.() ?? new Date() }
+
+  private set(v: View) {
+    this.view = v
+    this.show(render(v))
+  }
+
+  async start() {
+    const saved = await this.opts.store.get('hf-last-cap')
+    this.lastCap = saved ? Number(saved) || null : null
+    this.set({ kind: 'loading' })
+    await this.refresh()
+  }
+
+  async refresh() {
+    try {
+      const s = await this.api.state()
+      this.meetingEnd = s.meeting ? new Date(s.meeting.end) : null
+      this.set({ kind: 'idle', meeting: s.meeting, positions: s.positions, now: this.now(), lastCap: this.lastCap })
+    } catch (e) {
+      this.set({ kind: 'error', message: (e as Error).message })
+    }
+  }
+
+  /** Called on a timer: the only thing allowed to interrupt is the liquidation warning. */
+  async tick() {
+    if (this.busy || !['idle', 'armed'].includes(this.view.kind)) return
+    try {
+      const { warnings } = await this.api.watch()
+      const w: Warning | undefined = warnings.sort((a, b) => (a.minutes ?? 0) - (b.minutes ?? 0))[0]
+      if (w) this.set({ kind: 'warning', warning: w })
+      else if (this.view.kind === 'idle') await this.refresh()
+    } catch (e) {
+      this.set({ kind: 'error', message: (e as Error).message })
+    }
+  }
+
+  async onInput(input: Input) {
+    if (this.busy) return
+    this.busy = true
+    try {
+      await this.handle(input)
+    } catch (e) {
+      this.set({ kind: 'error', message: (e as Error).message })
+    } finally {
+      this.busy = false
+    }
+  }
+
+  private async proposeFrom(input: { transcript?: string; cap?: number }) {
+    this.set({ kind: 'thinking', heard: input.transcript })
+    const { planId, plan } = await this.api.plan(input)
+    if (!plan.ok || !planId) { this.set({ kind: 'rejected', reason: plan.ok ? 'Nothing to place.' : plan.reason }); return }
+    this.planId = planId
+    this.set({ kind: 'readback', plan, heard: input.transcript })
+  }
+
+  private async listen() {
+    if (this.opts.mic) {
+      await this.opts.mic.start()
+      this.set({ kind: 'listening' })
+      return
+    }
+    const typed = await this.opts.typed?.()
+    if (typed) await this.proposeFrom({ transcript: typed })
+  }
+
+  private async finishListening() {
+    if (!this.opts.mic) return
+    const pcm = await this.opts.mic.stop()
+    this.set({ kind: 'thinking' })
+    const { transcript } = await this.api.stt(pcm)
+    await this.proposeFrom({ transcript })
+  }
+
+  private async handle(input: Input) {
+    const v = this.view
+    switch (v.kind) {
+      case 'error':
+      case 'loading':
+        if (input.kind === 'tap') await this.refresh()
+        return
+      case 'idle':
+        if (input.kind === 'long') return this.listen()
+        if (input.kind === 'tap' && this.lastCap && v.positions.length) return this.proposeFrom({ cap: this.lastCap })
+        return
+      case 'listening':
+        if (input.kind === 'long-release' || input.kind === 'tap') return this.finishListening()
+        return
+      case 'readback':
+        if (input.kind === 'tap' && this.planId) {
+          const r = await this.api.arm(this.planId)
+          this.planId = null
+          this.lastCap = v.plan.cap
+          await this.opts.store.set('hf-last-cap', String(v.plan.cap))
+          this.set({ kind: 'armed', placed: r.placed, kept: r.kept, until: this.meetingEnd })
+        } else if (input.kind === 'down') {
+          this.planId = null
+          await this.refresh()
+        }
+        return
+      case 'rejected':
+        if (input.kind === 'long') return this.listen()
+        if (input.kind === 'tap') await this.refresh()
+        return
+      case 'armed':
+      case 'closed':
+        if (input.kind === 'tap') await this.refresh()
+        return
+      case 'warning':
+        if (input.kind === 'tap') {
+          const r = await this.api.closeHalf(v.warning.symbol)
+          this.set({ kind: 'closed', symbol: v.warning.symbol, qty: r.executedQty, avgPrice: r.avgPrice, orderId: r.orderId })
+        } else if (input.kind === 'down') await this.refresh()
+        return
+      default:
+        return
+    }
+  }
+}

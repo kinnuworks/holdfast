@@ -9,6 +9,14 @@ export interface Exchange {
   positions(): Promise<PositionRisk[]>
   openAlgoOrders(symbol?: string): Promise<AlgoOrder[]>
   placeCloseStop(o: { symbol: string; positionSide: 1 | -1; trigger: number; clientAlgoId: string }): Promise<AlgoOrder>
+  reduceMarket(o: { symbol: string; positionSide: 1 | -1; quantity: string; clientOrderId: string }): Promise<{ orderId: number; status: string; avgPrice: string; executedQty: string }>
+}
+
+/** Half the position, rounded down to the lot step (never more than half). */
+export function halfQty(qty: number, step: number): string {
+  const decimals = Math.max(0, Math.round(-Math.log10(step)))
+  const steps = Math.floor((qty / 2) / step + 1e-9)
+  return (steps * step).toFixed(decimals)
 }
 
 export type Filters = Record<string, { tickSize: number; stepSize: number }>
@@ -51,6 +59,16 @@ export class Session {
     const planId = createHash('sha256').update(JSON.stringify(plan.lines) + this.now()).digest('hex').slice(0, 12)
     this.plans.set(planId, { plan, positions, expires: this.now() + 120_000 })
     return { planId, plan, positions }
+  }
+
+  /** Closes half of one position with a reduce-only market order (the warning card's one action). */
+  async closeHalf(symbol: string) {
+    const [positions, filters] = await Promise.all([this.snapshot(), this.filters()])
+    const p = positions.find(x => x.symbol === symbol)
+    if (!p) throw new Error(`No open ${symbol} position.`)
+    const qty = halfQty(p.qty, filters[symbol].stepSize)
+    if (Number(qty) <= 0) throw new Error(`${symbol} is too small to halve.`)
+    return this.ex.reduceMarket({ symbol, positionSide: p.side, quantity: qty, clientOrderId: `hf-half-${symbol}-${this.now()}`.slice(0, 36) })
   }
 
   /** Places the plan's new stops. Same planId twice places nothing new (client ids are fixed). */

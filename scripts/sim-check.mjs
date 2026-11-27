@@ -1,9 +1,12 @@
-// Walks the glasses app in the official Even Hub simulator through its automation API:
-// boots the server (which serves app/dist), opens the simulator on it, waits for the
-// app to report ready on the bridge, captures the glasses framebuffer, taps, and checks
-// the display changed. Screenshots land in .kit/shots/. Exits non-zero on any failure.
+// Walks Holdfast's demo path in the official Even Hub simulator through its automation API,
+// against the real Binance USDⓈ-M demo account:
+//   meeting card -> tap (the usual cap from the pairing link) -> read-back -> tap -> stops on Binance.
+// It boots the server with the keys from server/.env.local, opens the simulator on the
+// pairing link, saves every glasses frame to .kit/shots/walk-*.png and exits non-zero on any
+// failure. Without the exchange key it fails and says so: the demo path needs the real API.
 import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 const PORT = Number(process.env.SIM_APP_PORT ?? 8799)
@@ -11,6 +14,11 @@ const AUTO = Number(process.env.SIM_AUTOMATION_PORT ?? 9898)
 const BASE = `http://127.0.0.1:${AUTO}`
 const SHOTS = '.kit/shots'
 mkdirSync(SHOTS, { recursive: true })
+
+function envFile(path) {
+  if (!existsSync(path)) return {}
+  return Object.fromEntries(readFileSync(path, 'utf8').split('\n').filter(l => /^[A-Z_]+=/.test(l)).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]))
+}
 
 const procs = []
 function start(cmd, args, opts = {}) {
@@ -22,6 +30,7 @@ function start(cmd, args, opts = {}) {
 }
 function stopAll() { for (const p of procs) { try { p.kill('SIGTERM') } catch {} } }
 process.on('exit', stopAll)
+function fail(msg) { console.error(`sim-check FAILED: ${msg}`); stopAll(); process.exit(1) }
 
 async function until(what, fn, ms = 20000) {
   const end = Date.now() + ms
@@ -34,57 +43,66 @@ async function until(what, fn, ms = 20000) {
 }
 
 let lastId = -1
-async function consoleHas(text) {
+async function consoleSince() {
   const r = await fetch(`${BASE}/api/console${lastId >= 0 ? `?since_id=${lastId}` : ''}`)
   const { entries } = await r.json()
   for (const e of entries) {
     lastId = Math.max(lastId, e.id)
-    if (e.level === 'error' || e.message.startsWith('[uncaught]') || e.message.startsWith('[unhandledrejection]')) {
-      throw Object.assign(new Error(`app error: ${e.message}`), { fatal: true })
-    }
-    if (e.message.includes(text)) return true
+    if (e.level === 'error' || e.message.startsWith('[uncaught]') || e.message.startsWith('[unhandledrejection]')) fail(`app error: ${e.message}`)
   }
-  return false
+  return entries
 }
+const untilConsole = (text, ms) => until(`console "${text}"`, async () => (await consoleSince()).some(e => e.message.includes(text)), ms)
 
-async function untilConsole(text, ms) {
-  return until(`console "${text}"`, async () => {
-    try { return await consoleHas(text) } catch (e) { if (e.fatal) { fail(e.message) } throw e }
-  }, ms)
-}
-
-async function glasses(name) {
+let frame = 0
+async function glasses() {
   const r = await fetch(`${BASE}/api/screenshot/glasses`)
   if (!r.ok) throw new Error(`screenshot ${r.status}`)
-  const buf = Buffer.from(await r.arrayBuffer())
-  writeFileSync(`${SHOTS}/${name}.png`, buf)
+  return Buffer.from(await r.arrayBuffer())
+}
+async function shot(name) {
+  const buf = await glasses()
+  writeFileSync(`${SHOTS}/walk-${String(frame++).padStart(2, '0')}-${name}.png`, buf)
   return buf
 }
-
-async function input(action) {
-  const r = await fetch(`${BASE}/api/input`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) })
-  const j = await r.json()
-  if (!j.ok) throw new Error(`input ${action} refused`)
-  await sleep(400)
+async function tapAndWait(name) {
+  const before = await glasses()
+  const r = await fetch(`${BASE}/api/input`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'click' }) })
+  if (!(await r.json()).ok) fail('the simulator refused the tap')
+  await until(`${name} to show`, async () => { await consoleSince(); return !(await glasses()).equals(before) }, 15000)
+  await sleep(600) // let the remaining boxes land
+  return shot(name)
+}
+async function api(path, token, init = {}) {
+  const r = await fetch(`http://127.0.0.1:${PORT}/api/hf${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init.headers ?? {}) } })
+  return { status: r.status, body: await r.json() }
 }
 
-function fail(msg) { console.error(`sim-check FAILED: ${msg}`); stopAll(); process.exit(1) }
-
 try {
-  start('node', ['dist/index.js'], { cwd: 'server', env: { ...process.env, PORT: String(PORT) } })
+  const env = { ...envFile('server/.env.local'), ...process.env }
+  if (!env.BINANCE_FUTURES_TESTNET_API_KEY || !env.BINANCE_FUTURES_TESTNET_SECRET) {
+    fail('no Binance demo key in server/.env.local (BINANCE_FUTURES_TESTNET_API_KEY / _SECRET): the demo path needs the real exchange')
+  }
+  const token = randomBytes(12).toString('hex')
+  start('node', ['dist/index.js'], { cwd: 'server', env: { ...env, PORT: String(PORT), HOLDFAST_TOKEN: token } })
   await until('server', async () => (await fetch(`http://127.0.0.1:${PORT}/api/health`)).ok)
-  start('node_modules/.bin/evenhub-simulator', [`http://127.0.0.1:${PORT}/`, '--automation-port', String(AUTO), '--no-glow'])
+
+  // The demo account must hold at least one open position for the card to mean anything.
+  const state = await api('/state', token)
+  if (state.status !== 200) fail(`server /state: ${state.body.error}`)
+  if (!state.body.positions.length) fail('the demo account has no open position: run scripts/demo-reset.mjs first')
+
+  start('node_modules/.bin/evenhub-simulator', [`http://127.0.0.1:${PORT}/?token=${token}&cap=300`, '--automation-port', String(AUTO), '--no-glow'])
   await until('simulator automation API', async () => (await (await fetch(`${BASE}/api/ping`)).text()).includes('pong'), 30000)
   await untilConsole('APP_READY bridge', 30000)
-  const before = await glasses('sim-ready')
-  await input('click')
-  await untilConsole('INPUT tap', 5000)
-  // Each text box is a separate Bluetooth write, so wait for the frame to change (up to 4 s).
-  let after = before
-  const end = Date.now() + 4000
-  while (Date.now() < end && before.equals(after)) { await sleep(250); after = await glasses('sim-after-tap') }
-  if (before.equals(after)) fail('the glasses display did not change within 4 s of a tap')
-  console.log(`sim-check ok: app ready on the bridge, tap changed the display; shots in ${SHOTS}/`)
+  await sleep(800)
+  await shot('meeting-card')
+  await tapAndWait('read-back')
+  await tapAndWait('on-exchange')
+  const after = await api('/state', token)
+  const unprotected = after.body.positions.filter(p => p.existingStop === undefined).map(p => p.symbol)
+  if (unprotected.length) fail(`after arming, these positions still have no stop on the exchange: ${unprotected.join(', ')}`)
+  console.log(`sim-check ok: card -> read-back -> stops resting on Binance demo for ${after.body.positions.length} position(s); frames in ${SHOTS}/walk-*.png`)
   stopAll()
   process.exit(0)
 } catch (e) {

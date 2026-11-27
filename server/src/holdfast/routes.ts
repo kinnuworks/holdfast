@@ -57,6 +57,11 @@ export function holdfastRoutes(d: HoldfastDeps) {
     return c.json({ warnings })
   })
 
+  r.post('/close-half', async c => {
+    const { symbol } = await c.req.json<{ symbol: string }>()
+    return c.json(await d.session!.closeHalf(symbol))
+  })
+
   r.post('/stt', async c => {
     if (!d.transcribe) return c.json({ error: 'no speech-to-text configured on the server' }, 503)
     const pcm = new Uint8Array(await c.req.arrayBuffer())

@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest'
+import type { Api } from './api'
+import { Controller, type Store } from './controller'
+import type { Screen } from './screen'
+
+function memStore(): Store {
+  const m = new Map<string, string>()
+  return { get: async k => m.get(k) ?? null, set: async (k, v) => { m.set(k, v) } }
+}
+
+const positions = [{ symbol: 'ETHUSDT', side: 1 as const, qty: 2, mark: 3640, liq: 3412, tickSize: 0.01 }]
+
+function fakeApi(over: Partial<Record<keyof Api, unknown>> = {}) {
+  const calls: string[] = []
+  const api = {
+    state: async () => { calls.push('state'); return { now: '2026-11-30T08:25:00Z', meeting: { title: 'Dana Reyes', start: '2026-11-30T08:30:00Z', end: '2026-11-30T09:30:00Z' }, positions } },
+    plan: async (i: { transcript?: string; cap?: number }) => { calls.push(`plan:${i.transcript ?? i.cap}`); return { planId: 'p1', plan: { ok: true, cap: 300, totalLoss: 300, lines: [{ symbol: 'ETHUSDT', side: 1, action: 'place', stop: 3490, lossAtStop: 300 }] } } },
+    arm: async (id: string) => { calls.push(`arm:${id}`); return { placed: [{ algoId: 42, symbol: 'ETHUSDT', triggerPrice: '3490.00' }], kept: [] } },
+    watch: async () => ({ warnings: [] }),
+    closeHalf: async (s: string) => { calls.push(`half:${s}`); return { orderId: 9, executedQty: '1.000', avgPrice: '3500' } },
+    stt: async () => ({ transcript: 'cap my loss at three hundred' }),
+    ...over,
+  } as unknown as Api
+  return { api, calls }
+}
+
+describe('controller', () => {
+  it('goes from the meeting card to stops on the exchange in a hold and a tap', async () => {
+    const { api, calls } = fakeApi()
+    const shown: Screen[] = []
+    const ctl = new Controller(api, s => shown.push(s), { typed: async () => 'cap my loss at three hundred', store: memStore(), now: () => new Date('2026-11-30T08:25:00Z') })
+    await ctl.start()
+    expect(ctl.view.kind).toBe('idle')
+    expect(shown.at(-1)!.boxes[0].text).toBe('IN 5 MIN  Dana Reyes')
+    await ctl.onInput({ kind: 'long', source: 'ring' })
+    expect(ctl.view.kind).toBe('readback')
+    await ctl.onInput({ kind: 'tap', source: 'ring' })
+    expect(ctl.view.kind).toBe('armed')
+    expect(shown.at(-1)!.boxes[1].text).toContain('#42')
+    expect(calls).toEqual(['state', 'plan:cap my loss at three hundred', 'arm:p1'])
+  })
+
+  it('offers last time\'s cap on a single tap', async () => {
+    const { api, calls } = fakeApi()
+    const store = memStore()
+    await store.set('hf-last-cap', '250')
+    const ctl = new Controller(api, () => {}, { store })
+    await ctl.start()
+    await ctl.onInput({ kind: 'tap', source: 'temple-right' })
+    expect(calls).toContain('plan:250')
+  })
+
+  it('cancels a read-back with a swipe and places nothing', async () => {
+    const { api, calls } = fakeApi()
+    const ctl = new Controller(api, () => {}, { typed: async () => 'cap my loss at 300', store: memStore() })
+    await ctl.start()
+    await ctl.onInput({ kind: 'long', source: 'ring' })
+    await ctl.onInput({ kind: 'down', source: 'ring' })
+    expect(ctl.view.kind).toBe('idle')
+    expect(calls.some(c => c.startsWith('arm'))).toBe(false)
+  })
+
+  it('interrupts only for a liquidation warning, and closes half on a tap', async () => {
+    const { api, calls } = fakeApi({ watch: async () => ({ warnings: [{ symbol: 'ETHUSDT', side: 1, minutes: 7, distance: 0.03 }] }) })
+    const ctl = new Controller(api, () => {}, { store: memStore() })
+    await ctl.start()
+    await ctl.tick()
+    expect(ctl.view.kind).toBe('warning')
+    await ctl.onInput({ kind: 'tap', source: 'ring' })
+    expect(ctl.view.kind).toBe('closed')
+    expect(calls).toContain('half:ETHUSDT')
+  })
+
+  it('shows the server\'s error instead of stale data', async () => {
+    const { api } = fakeApi({ state: async () => { throw new Error('no exchange key on the server') } })
+    const ctl = new Controller(api, () => {}, { store: memStore() })
+    await ctl.start()
+    expect(ctl.view).toEqual({ kind: 'error', message: 'no exchange key on the server' })
+  })
+})

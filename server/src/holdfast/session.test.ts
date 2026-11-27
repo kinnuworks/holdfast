@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AlgoOrder, PositionRisk } from '../exchange/binance'
-import { Session, toPositions, type Exchange } from './session'
+import { halfQty, Session, toPositions, type Exchange } from './session'
 
 const risk: PositionRisk[] = [
   { symbol: 'ETHUSDT', positionSide: 'BOTH', positionAmt: '2.000', entryPrice: '3700', markPrice: '3640', unRealizedProfit: '-120', liquidationPrice: '3412', notional: '7280', updateTime: 0 },
@@ -20,6 +20,9 @@ class TestExchange implements Exchange {
     const a = stop({ algoId: 100 + this.placedCount, clientAlgoId: o.clientAlgoId, symbol: o.symbol, side: o.positionSide > 0 ? 'SELL' : 'BUY', triggerPrice: String(o.trigger) })
     this.algos.push(a)
     return a
+  }
+  async reduceMarket(o: { symbol: string; positionSide: 1 | -1; quantity: string; clientOrderId: string }) {
+    return { orderId: 7, status: 'FILLED', avgPrice: '3600', executedQty: o.quantity }
   }
 }
 
@@ -54,5 +57,18 @@ describe('session', () => {
     const { planId } = await s.propose(300)
     t = 121_000
     await expect(s.arm(planId!)).rejects.toThrow(/two minutes/)
+  })
+})
+
+describe('close half', () => {
+  it('rounds half down to the lot step', () => {
+    expect(halfQty(2, 0.001)).toBe('1.000')
+    expect(halfQty(0.105, 0.001)).toBe('0.052')
+    expect(halfQty(3, 1)).toBe('1')
+  })
+  it('sends a reduce-only half of the position', async () => {
+    const s = new Session(new TestExchange(), async () => filters)
+    const r = await s.closeHalf('ETHUSDT')
+    expect(r.executedQty).toBe('1.000')
   })
 })

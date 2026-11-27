@@ -1,0 +1,78 @@
+// Every screen Holdfast shows, as words in three boxes. Pure: state in, screen out.
+import type { Meeting, Placed, Plan, Position, Warning } from './api'
+import type { Box, Screen } from './screen'
+
+export type View =
+  | { kind: 'loading' }
+  | { kind: 'error'; message: string }
+  | { kind: 'idle'; meeting: Meeting | null; positions: Position[]; now: Date; lastCap: number | null }
+  | { kind: 'listening' }
+  | { kind: 'thinking'; heard?: string }
+  | { kind: 'readback'; plan: Extract<Plan, { ok: true }>; heard?: string }
+  | { kind: 'rejected'; reason: string }
+  | { kind: 'armed'; placed: Placed[]; kept: string[]; until: Date | null }
+  | { kind: 'warning'; warning: Warning }
+  | { kind: 'closed'; symbol: string; qty: string; avgPrice: string; orderId: number }
+
+const sym = (s: string) => s.replace(/USDT$/, '')
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
+const price = (n: number) => (n >= 1000 ? Math.round(n).toLocaleString('en-US') : n >= 10 ? n.toFixed(2) : n.toPrecision(4))
+const hhmm = (d: Date) => d.toISOString().slice(11, 16)
+
+function card(head: string, body: string, foot: string): Screen {
+  const boxes: Box[] = [
+    { id: 1, name: 'head', x: 0, y: 0, w: 576, h: 48, text: head, capture: true },
+    { id: 2, name: 'body', x: 0, y: 52, w: 576, h: 176, text: body, brightness: 3 },
+    { id: 3, name: 'foot', x: 0, y: 236, w: 576, h: 52, text: foot, brightness: 2 },
+  ]
+  return { boxes }
+}
+
+export function positionLine(p: Position): string {
+  const dir = p.side > 0 ? 'long' : 'short'
+  const guard = p.existingStop !== undefined ? `stop ${price(p.existingStop)}` : 'NO STOP'
+  return `${sym(p.symbol)} ${dir} ${p.qty}  ${guard}`
+}
+
+export function render(v: View): Screen {
+  switch (v.kind) {
+    case 'loading':
+      return card('HOLDFAST', 'Reading your positions...', '')
+    case 'error':
+      return card("CAN'T REACH THE EXCHANGE", v.message.slice(0, 160), 'Tap to try again')
+    case 'idle': {
+      let head = 'NO MEETING IN THE NEXT 24 H'
+      if (v.meeting) {
+        const mins = Math.round((new Date(v.meeting.start).getTime() - v.now.getTime()) / 60000)
+        head = mins <= 0 ? `NOW  ${v.meeting.title}` : mins <= 90 ? `IN ${mins} MIN  ${v.meeting.title}` : `NEXT ${hhmm(new Date(v.meeting.start))}  ${v.meeting.title}`
+      }
+      const body = v.positions.length ? v.positions.slice(0, 4).map(positionLine).join('\n') : 'No open positions.'
+      const unprotected = v.positions.some(p => p.existingStop === undefined)
+      const foot = !v.positions.length ? ''
+        : v.lastCap ? `Tap: cap ${money(v.lastCap)} again   Hold: say a cap`
+        : unprotected ? 'Hold ring and say your loss cap' : 'All positions have stops'
+      return card(head.slice(0, 44), body, foot)
+    }
+    case 'listening':
+      return card('LISTENING', 'Say your loss cap, for example\n"cap my loss at three hundred"', 'Release to read it back')
+    case 'thinking':
+      return card('WORKING IT OUT', v.heard ? `"${v.heard.slice(0, 120)}"` : '', '')
+    case 'readback': {
+      const lines = v.plan.lines.map(l => `${sym(l.symbol)}  ${l.action === 'keep' ? 'keep stop' : 'stop'} ${price(l.stop)}  -${money(l.lossAtStop)}`)
+      return card(`YOUR PLAN  max loss ${money(v.plan.cap)}`, `${lines.slice(0, 4).join('\n')}\nall stops on mark, close-only`, 'Tap: put on exchange   Swipe down: cancel')
+    }
+    case 'rejected':
+      return card('NOT PLACED', v.reason.slice(0, 160), 'Hold to try another cap')
+    case 'armed': {
+      const ids = v.placed.map(p => `${sym(p.symbol)} stop ${p.triggerPrice}  #${p.algoId}`).concat(v.kept.map(s => `${sym(s)} existing stop kept`))
+      return card(v.until ? `ON BINANCE  until ${hhmm(v.until)}` : 'ON BINANCE', `${ids.slice(0, 4).join('\n')}\nThey work if the glasses die.`, 'Quiet unless liquidation < 10 min')
+    }
+    case 'closed':
+      return card(`${sym(v.symbol)}  HALF CLOSED`, `${v.qty} at ${v.avgPrice}\norder #${v.orderId}\nThe rest keeps its stop.`, 'Tap: back to positions')
+    case 'warning': {
+      const w = v.warning
+      const when = w.minutes === null ? `within ${(w.distance * 100).toFixed(1)}% of liquidation` : `LIQ IN ~${w.minutes} MIN at this pace`
+      return card(`${sym(w.symbol)}  ${when}`, 'Your stop is still resting on the exchange.', 'Tap: close half now   Swipe down: let it work')
+    }
+  }
+}

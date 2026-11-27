@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { sameLayout, validate, type Screen } from './screen'
-import { initial, view } from './app'
+import { render } from './cards'
 
 const one = (text: string): Screen => ({ boxes: [{ id: 1, name: 'main', x: 0, y: 0, w: 576, h: 288, text, capture: true }] })
 
 describe('screen', () => {
-  it('accepts the app view', () => { expect(validate(view(initial))).toEqual([]) })
+  it('accepts a rendered card', () => { expect(validate(render({ kind: 'loading' }))).toEqual([]) })
   it('rejects a box off the display', () => {
     expect(validate({ boxes: [{ id: 1, name: 'a', x: 0, y: 0, w: 600, h: 10, text: '', capture: true }] })).toContain('box a is off the display')
   })
