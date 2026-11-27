@@ -9,9 +9,15 @@ import { WebRenderer } from './render/web'
 const BRIDGE_WAIT_MS = 2500
 const WATCH_EVERY_MS = 30_000
 
+const after = <T>(ms: number, value: T) => new Promise<T>(resolve => setTimeout(() => resolve(value), ms))
+
+/** The SDK hands out a bridge object even in a plain browser, so only count it if the host answers. */
 async function findBridge() {
-  const timeout = new Promise<null>(resolve => setTimeout(() => resolve(null), BRIDGE_WAIT_MS))
-  return Promise.race([waitForEvenAppBridge(), timeout])
+  if (new URLSearchParams(location.search).has('preview')) return null
+  const bridge = await Promise.race([waitForEvenAppBridge(), after(BRIDGE_WAIT_MS, null)])
+  if (!bridge) return null
+  const answered = await Promise.race([bridge.getDeviceInfo().then(() => true, () => true), after(1500, false)])
+  return answered ? bridge : null
 }
 
 function checked(s: Screen) {
