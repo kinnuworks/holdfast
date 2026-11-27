@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { upcomingMeetings } from './calendar'
+import { sampleIcs } from './sample-calendar'
 
 const ics = `BEGIN:VCALENDAR
 VERSION:2.0
@@ -62,5 +63,14 @@ describe('calendar', () => {
   })
   it('orders by start', () => {
     expect(ms.map(m => m.title)).toEqual(['Standup (moved)', 'Dana Reyes'])
+  })
+})
+
+describe('sample calendar', () => {
+  it('always has the next sample meeting within 30 minutes, labelled as a sample', () => {
+    const now = new Date('2026-11-30T08:41:10Z')
+    const next = upcomingMeetings(sampleIcs(now), now)[0]
+    expect(next.title).toBe('Sample: product sync')
+    expect(next.start.toISOString()).toBe('2026-11-30T09:00:00.000Z')
   })
 })
