@@ -3,7 +3,7 @@
 
 export type Position = { symbol: string; side: 1 | -1; qty: number; mark: number; liq: number; tickSize: number; existingStop?: number }
 export type Meeting = { title: string; start: string; end: string }
-export type StopLine = { symbol: string; side: 1 | -1; action: 'place' | 'keep'; stop: number; lossAtStop: number }
+export type StopLine = { symbol: string; side: 1 | -1; action: 'place' | 'keep'; stop: number; lossAtStop: number; nearLiquidation?: boolean }
 export type Plan = { ok: true; cap: number; lines: StopLine[]; totalLoss: number } | { ok: false; cap: number; reason: string }
 export type Placed = { algoId: number; symbol: string; triggerPrice: string }
 export type Warning = { symbol: string; side: 1 | -1; minutes: number | null; distance: number }

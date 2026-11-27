@@ -20,6 +20,8 @@ export type StopLine = {
   action: 'place' | 'keep'
   stop: number
   lossAtStop: number // loss from the current mark if the stop fills at its trigger
+  /** The cap allowed a wider stop, but liquidation would come first, so the stop sits just inside it. */
+  nearLiquidation?: boolean
 }
 
 export type Plan =
@@ -63,15 +65,16 @@ export function buildPlan(positions: Position[], cap: number): Plan {
   for (const p of open) {
     const share = remaining * (p.qty * p.mark) / totalNotional
     let stop = p.mark - p.side * share / p.qty
+    let nearLiquidation = false
     if (p.liq > 0) {
       const inside = p.liq + p.side * LIQ_BUFFER * p.mark
-      if (p.side * (stop - inside) < 0) stop = inside // never let liquidation come first
+      if (p.side * (stop - inside) < 0) { stop = inside; nearLiquidation = true } // never let liquidation come first
     }
     stop = roundTowardMark(p, stop)
     if (p.side * (p.mark - stop) < MIN_STOP_DISTANCE * p.mark) {
       return { ok: false, cap, reason: `$${cap} is too tight for ${p.symbol}: its stop would sit within 0.2% of the price.` }
     }
-    lines.push({ symbol: p.symbol, side: p.side, action: 'place', stop, lossAtStop: round2(lossAt(p, stop)) })
+    lines.push({ symbol: p.symbol, side: p.side, action: 'place', stop, lossAtStop: round2(lossAt(p, stop)), ...(nearLiquidation ? { nearLiquidation } : {}) })
   }
   const totalLoss = round2(lines.reduce((a, l) => a + l.lossAtStop, 0))
   return { ok: true, cap, lines, totalLoss }

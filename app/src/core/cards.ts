@@ -16,7 +16,7 @@ export type View =
 
 const sym = (s: string) => s.replace(/USDT$/, '')
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
-const price = (n: number) => (n >= 1000 ? Math.round(n).toLocaleString('en-US') : n >= 10 ? n.toFixed(2) : n.toPrecision(4))
+const price = (n: number) => (n >= 10 ? n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : n.toPrecision(4))
 const hhmm = (d: Date) => d.toISOString().slice(11, 16)
 
 function card(head: string, body: string, foot: string): Screen {
@@ -59,12 +59,15 @@ export function render(v: View): Screen {
       return card('WORKING IT OUT', v.heard ? `"${v.heard.slice(0, 120)}"` : '', '')
     case 'readback': {
       const lines = v.plan.lines.map(l => `${sym(l.symbol)}  ${l.action === 'keep' ? 'keep stop' : 'stop'} ${price(l.stop)}  -${money(l.lossAtStop)}`)
-      return card(`YOUR PLAN  max loss ${money(v.plan.cap)}`, `${lines.slice(0, 4).join('\n')}\nall stops on mark, close-only`, 'Tap: put on exchange   Swipe down: cancel')
+      const note = v.plan.lines.some(l => l.nearLiquidation)
+        ? `Liquidation comes first below that, so the most\nyou can lose is ${money(v.plan.totalLoss)} of your ${money(v.plan.cap)}.`
+        : 'all stops on mark, close-only'
+      return card(`YOUR PLAN  cap ${money(v.plan.cap)}`, `${lines.slice(0, 3).join('\n')}\n${note}`, 'Tap: put on exchange   Swipe down: cancel')
     }
     case 'rejected':
       return card('NOT PLACED', v.reason.slice(0, 160), 'Hold to try another cap')
     case 'armed': {
-      const ids = v.placed.map(p => `${sym(p.symbol)} stop ${p.triggerPrice}  #${p.algoId}`).concat(v.kept.map(s => `${sym(s)} existing stop kept`))
+      const ids = v.placed.map(p => `${sym(p.symbol)} stop ${price(Number(p.triggerPrice))}  #${p.algoId}`).concat(v.kept.map(s => `${sym(s)} existing stop kept`))
       return card(v.until ? `ON BINANCE  until ${hhmm(v.until)}` : 'ON BINANCE', `${ids.slice(0, 4).join('\n')}\nThey work if the glasses die.`, 'Quiet unless liquidation < 10 min')
     }
     case 'closed':

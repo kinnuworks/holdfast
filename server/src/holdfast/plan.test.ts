@@ -34,6 +34,7 @@ describe('buildPlan', () => {
     const plan = buildPlan([eth], 100000)
     expect(plan.ok).toBe(true)
     if (plan.ok) expect(plan.lines[0].stop).toBeGreaterThan(eth.liq)
+    if (plan.ok) expect(plan.lines[0].nearLiquidation).toBe(true)
   })
   it('refuses a cap so tight the stop would sit on the price', () => {
     const plan = buildPlan([eth], 1)
