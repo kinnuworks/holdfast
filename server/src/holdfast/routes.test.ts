@@ -18,7 +18,8 @@ describe('holdfast routes', () => {
   it('rejects a plan it cannot read instead of guessing', async () => {
     const res = await buildApp(deps).request('/api/hf/plan', { method: 'POST', headers: { Authorization: 'Bearer t0k', 'Content-Type': 'application/json' }, body: JSON.stringify({ transcript: 'hello there' }) })
     expect(res.status).toBe(422)
-  })  it('transcribes speech even before an exchange key is set', async () => {
+  })
+  it('transcribes speech even before an exchange key is set', async () => {
     const app = buildApp({ ...deps, session: null, transcribe: async () => 'cap my loss at 300' })
     const res = await app.request('/api/hf/stt', { method: 'POST', headers: { Authorization: 'Bearer t0k' }, body: new Uint8Array(6400) })
     expect(res.status).toBe(200)
