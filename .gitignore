@@ -11,3 +11,4 @@ playwright-report/
 # evidence: the rerun downloads the bars; their hashes are committed in evidence/data/SHA256SUMS
 evidence/data/*USDT-*.json
 evidence/results/backtest-rows.json
+__pycache__/
