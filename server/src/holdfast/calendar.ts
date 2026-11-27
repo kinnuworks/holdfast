@@ -32,11 +32,16 @@ export function upcomingMeetings(ics: string, from: Date, horizonMs = 24 * 3600_
   return out.sort((a, b) => a.start.getTime() - b.start.getTime())
 }
 
-export async function fetchIcs(url: string): Promise<string> {
+const icsCache = new Map<string, { at: number; text: string }>()
+
+export async function fetchIcs(url: string, maxAgeMs = 60_000): Promise<string> {
   if (!/^https:\/\//.test(url)) throw new Error('The calendar link must be an https iCal address')
+  const hit = icsCache.get(url)
+  if (hit && Date.now() - hit.at < maxAgeMs) return hit.text
   const res = await fetch(url, { headers: { Accept: 'text/calendar' } })
   if (!res.ok) throw new Error(`calendar link returned ${res.status}`)
   const text = await res.text()
   if (!text.includes('BEGIN:VCALENDAR')) throw new Error('that link is not an iCal feed')
+  icsCache.set(url, { at: Date.now(), text })
   return text
 }

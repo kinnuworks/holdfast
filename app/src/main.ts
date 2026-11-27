@@ -19,7 +19,7 @@ const inEvenHost = () => 'flutter_inappwebview' in window || 'flutterBridge' in 
 
 async function findBridge() {
   if (new URLSearchParams(location.search).has('preview')) return null
-  for (let i = 0; i < 10 && !inEvenHost(); i++) await after(100, null) // the host may inject just after load
+  for (let i = 0; i < 3 && !inEvenHost(); i++) await after(100, null) // the host injects at document start; allow a moment
   if (!inEvenHost()) return null
   return Promise.race([waitForEvenAppBridge(), after(BRIDGE_WAIT_MS, null)])
 }
@@ -76,6 +76,7 @@ if (bridge) {
   console.log('APP_READY state')
 } else {
   const out = new WebRenderer(root)
+  out.render(checked(render({ kind: 'loading' }))) // never a blank lens while the first read is in flight
   const { server, token } = await config(webStore)
   const typed = async () => window.prompt('Say your plan (typed in this browser preview), e.g. "cap my loss at three hundred"')
   const api = new Api(server, token ?? '')
