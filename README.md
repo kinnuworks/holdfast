@@ -14,7 +14,7 @@ Live preview: https://holdfast-production-2a619835.up.railway.app (the same glas
 3. Press and hold "Hold to speak", say a cap such as "cap my loss at three hundred", and let go (or press Tap to use the $300 cap). Press Tap on the read-back: the stops go to Binance's demo exchange and the card shows their order IDs.
 
 ## Who it's for
-Crypto futures traders who hold leveraged positions through a working day. Crypto prop-firm traders are the sharpest case: HyroTrader runs its evaluations on Bybit demo accounts and lets traders create their own API keys there, so a demo account is their real account, and breaking the firm's loss limits in a meeting ends the evaluation. People already pay for this kind of guard on MetaTrader (for example Prop Firm Risk Guardian PRO on the MQL5 Market); nothing like it exists for a moment away from the screen.
+Crypto futures traders who hold leveraged positions through a working day. Crypto prop-firm traders are the sharpest case: HyroTrader runs all trading on demo accounts with real exchange data and lets traders create their own API key on their Bybit demo account, so a demo account is the account they're judged on. Drawdown guards for prop-firm accounts already sell on the MQL5 Market for MetaTrader (for example Prop Firm Risk Guardian PRO, a paid edition). Holdfast runs on Binance today; Bybit is the next exchange.
 
 ## How it works
 The server reads your next meeting from a private iCal link, and your open positions and resting stops from Binance USDⓈ-M futures. The glasses show the meeting, each position, and which one has no stop.
