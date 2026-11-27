@@ -26,7 +26,10 @@ for (const a of algos.filter(a => String(a.clientAlgoId).startsWith('hf-'))) {
 }
 const open = (await call('GET', '/fapi/v3/positionRisk')).filter(p => Number(p.positionAmt) !== 0)
 if (!open.length) {
-  const o = await call('POST', '/fapi/v1/order', { symbol: 'ETHUSDT', side: 'BUY', type: 'MARKET', quantity: '0.500', newOrderRespType: 'RESULT' })
+  // Isolated 20x, so the position has a liquidation price of its own for the card to show.
+  try { await call('POST', '/fapi/v1/marginType', { symbol: 'ETHUSDT', marginType: 'ISOLATED' }) } catch (e) { if (!/-4046/.test(e.message)) throw e }
+  await call('POST', '/fapi/v1/leverage', { symbol: 'ETHUSDT', leverage: '20' })
+  const o = await call('POST', '/fapi/v1/order', { symbol: 'ETHUSDT', side: 'BUY', type: 'MARKET', quantity: '1.000', newOrderRespType: 'RESULT' })
   console.log(`opened ETHUSDT long ${o.executedQty} at ${o.avgPrice} (#${o.orderId})`)
 } else {
   for (const p of open) console.log(`open: ${p.symbol} ${p.positionAmt} liq ${p.liquidationPrice}`)

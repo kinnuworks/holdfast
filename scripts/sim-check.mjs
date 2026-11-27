@@ -22,13 +22,14 @@ function envFile(path) {
 
 const procs = []
 function start(cmd, args, opts = {}) {
-  const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], ...opts })
+  const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], detached: true, ...opts })
   p.stdout.on('data', d => process.env.SIM_VERBOSE && process.stdout.write(d))
   p.stderr.on('data', d => process.env.SIM_VERBOSE && process.stderr.write(d))
   procs.push(p)
   return p
 }
-function stopAll() { for (const p of procs) { try { p.kill('SIGTERM') } catch {} } }
+// Kill each whole process group: the simulator wrapper starts a native child that outlives it.
+function stopAll() { for (const p of procs) { try { process.kill(-p.pid, 'SIGTERM') } catch {} } }
 process.on('exit', stopAll)
 function fail(msg) { console.error(`sim-check FAILED: ${msg}`); stopAll(); process.exit(1) }
 
@@ -83,6 +84,9 @@ try {
   if (!env.BINANCE_FUTURES_TESTNET_API_KEY || !env.BINANCE_FUTURES_TESTNET_SECRET) {
     fail('no Binance demo key in server/.env.local (BINANCE_FUTURES_TESTNET_API_KEY / _SECRET): the demo path needs the real exchange')
   }
+  // A simulator left over from an earlier run would answer on our port and show a stale app.
+  const stale = await fetch(`${BASE}/api/ping`).then(() => true, () => false)
+  if (stale) fail(`another simulator is already listening on ${AUTO}; close it first`)
   const token = randomBytes(12).toString('hex')
   start('node', ['dist/index.js'], { cwd: 'server', env: { ...env, PORT: String(PORT), HOLDFAST_TOKEN: token } })
   await until('server', async () => (await fetch(`http://127.0.0.1:${PORT}/api/health`)).ok)
