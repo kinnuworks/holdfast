@@ -78,6 +78,10 @@ export function holdfastRoutes(d: HoldfastDeps) {
         if (alert && 'error' in alert) return c.json({ error: alert.error }, 422)
         if (alert) {
           const [mark] = (await d.closes(alert.symbol)).slice(-1)
+          const coin = alert.symbol.replace(/USDT$/, '')
+          if (mark !== undefined && (alert.direction === 'below' ? mark <= alert.price : mark >= alert.price)) {
+            return c.json({ error: `${coin} is already ${alert.direction} ${alert.price.toLocaleString('en-US')} (now ${mark.toLocaleString('en-US', { maximumFractionDigits: 2 })}). Pick a price it hasn't reached.` }, 422)
+          }
           return c.json({ alert: d.alerts.add(alert), mark: mark ?? null })
         }
       }

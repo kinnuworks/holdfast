@@ -25,7 +25,10 @@ export function parseAlert(transcript: string, known: (symbol: string) => boolea
   const symbol = named ? NAMES[named] : listed ? `${listed.toUpperCase()}USDT` : null
   const dir = BELOW.test(t) ? 'below' : ABOVE.test(t) ? 'above' : null
   const m = t.match(/(?:below|under|above|over|to|through|loses|hits)\s+(.+)$/)
-  const price = m ? parseAmount(m[1]) : null
+  const AMOUNT_WORD = /^(\d[\d,.]*k?|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|and|a|dollars?|bucks|usd|usdt|\$[\d,.]+k?)$/
+  const rest = m ? m[1].replace(/[$,]/g, s => (s === '$' ? ' ' : '')).trim().split(/[\s-]+/).filter(Boolean) : []
+  const clean = rest.length > 0 && rest.every(w => AMOUNT_WORD.test(w))
+  const price = m && clean ? parseAmount(m[1]) : null
   if (!symbol) return { error: `Didn't catch which coin in "${transcript.trim()}". Try "tell me if ETH drops below sixteen hundred".` }
   if (!dir || price === null || !(price > 0)) return { error: `Didn't catch the price in "${transcript.trim()}". Try "tell me if ETH drops below sixteen hundred".` }
   return { symbol, direction: dir, price }

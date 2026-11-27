@@ -57,7 +57,8 @@ export class Controller {
 
   /** Called on a timer: the only thing allowed to interrupt is the liquidation warning. */
   async tick() {
-    if (this.busy || !['idle', 'armed'].includes(this.view.kind)) return
+    // Any resting card can be interrupted by a liquidation warning or a fired alert.
+    if (this.busy || !['idle', 'armed', 'alertSet', 'closed', 'recap'].includes(this.view.kind)) return
     try {
       // Once the meeting the stops were armed for is over, say what happened while away.
       if (this.armed && this.now() >= this.armed.until) {

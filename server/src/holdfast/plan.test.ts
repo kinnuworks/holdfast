@@ -102,3 +102,10 @@ describe('amounts it must not guess (bug check, 2026-11-27)', () => {
     expect(buildPlan([eth], Infinity).ok).toBe(false)
   })
 })
+
+describe('prices said in pairs', () => {
+  it.each([
+    ['sixteen seventy', 1670], ['sixteen sixty six', 1666], ['one fifty', 150], ['twenty five', 25],
+    ['three hundred', 300], ['two hundred and fifty', 250], ['twenty four hundred', 2400], ['seventy five', 75],
+  ])('%s', (said, n) => { expect(parseAmount(said)).toBe(n) })
+})

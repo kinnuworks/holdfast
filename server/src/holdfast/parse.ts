@@ -18,7 +18,8 @@ export function parseAmount(text: string): number | null {
   let total = 0, current = 0, seen = false
   for (const w of words) {
     if (w in UNITS) { current += UNITS[w]; seen = true }
-    else if (w in TENS) { current += TENS[w]; seen = true }
+    // Prices said in pairs: "sixteen seventy" is 1,670 and "one fifty" is 150, as people say them.
+    else if (w in TENS) { current = current > 0 && current < 100 ? current * 100 + TENS[w] : current + TENS[w]; seen = true }
     else if (w === 'hundred') { current = (current || 1) * 100; seen = true }
     else if (w === 'thousand') { total += (current || 1) * 1000; current = 0; seen = true }
     else if (w === 'million') { total += (current || 1) * 1_000_000; current = 0; seen = true }

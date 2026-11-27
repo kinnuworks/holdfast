@@ -29,3 +29,13 @@ describe('spoken price alerts', () => {
     expect(a.all().map(x => x.price)).toEqual([1580])
   })
 })
+
+describe('misheard prices', () => {
+  it('refuses a price with stray words instead of guessing', () => {
+    expect(parseAlert('tell me if eth drops below 1660 sec')).toHaveProperty('error')
+  })
+  it('still reads clean amounts', () => {
+    expect(parseAlert('tell me if eth drops below $1,670')).toEqual({ symbol: 'ETHUSDT', direction: 'below', price: 1670 })
+    expect(parseAlert('tell me if eth drops below sixteen seventy dollars')).toEqual({ symbol: 'ETHUSDT', direction: 'below', price: 1670 })
+  })
+})

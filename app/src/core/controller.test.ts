@@ -159,3 +159,20 @@ describe('spoken price alerts', () => {
     expect(ctl.view.kind).not.toBe('alertFired') // shown once
   })
 })
+
+describe('a fired alert while the ALERT SET card is up', () => {
+  it('still interrupts', async () => {
+    let fired: unknown[] = []
+    const { api } = fakeApi({
+      plan: async () => ({ alert: { id: 'al9', symbol: 'ETHUSDT', direction: 'below', price: 3600, createdAt: 0 }, mark: 3640 }),
+      watch: async () => ({ warnings: [], alerts: fired }),
+    })
+    const ctl = new Controller(api, () => {}, { typed: async () => 'tell me if eth drops below 3600', store: memStore() })
+    await ctl.start()
+    await ctl.onInput({ kind: 'long', source: 'keyboard' })
+    expect(ctl.view.kind).toBe('alertSet')
+    fired = [{ id: 'al9', symbol: 'ETHUSDT', direction: 'below', price: 3600, createdAt: 0, mark: 3590 }]
+    await ctl.tick()
+    expect(ctl.view.kind).toBe('alertFired')
+  })
+})
