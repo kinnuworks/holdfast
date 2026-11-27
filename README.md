@@ -67,6 +67,12 @@ Evidence, stated plainly: no real users yet; it was built for this hackathon. In
 > Result: 87.2% (95% interval 86.0% to 88.3%), median notice 51 minutes; it warned on 25.1% of positions that weren't liquidated within the hour.
 > Rerun: `python3 -I evidence/backtest.py select && python3 -I evidence/backtest.py download && python3 -I evidence/backtest.py fetch-brackets && python3 -I evidence/backtest.py run` at commit c20e374 (the plan was committed first, at 9614dad). Limits: synthetic positions on real prices; 1-minute bars, so nothing inside a minute; first margin tier only; fees and funding ignored.
 
+> Claim: Holdfast's stops keep working when our app and server are gone.
+> Evidence type: Our own break test (we tried to make it fail), on a Binance demo account we control, not real users.
+> Data: on 2026-11-27 we armed a plan through Holdfast's own API with stops 0.2% from the mark price on an ETH long and a BTC short, then stopped our server and checked it no longer answered. Baseline: none; this is a pass-or-fail test.
+> Result: pass. 79 seconds later Binance filled the ETH stop on its own: 1 ETH at 1,668.24, exchange order 16882899555. One earlier attempt gave no result because the market didn't reach either stop before our watcher hit a network timeout.
+> Rerun: `node evidence/break-test.mjs 120` at commit 49f1f5b. Limits: one fill on the demo exchange; it shows where the stop lives, not how fast a live market fills it.
+
 Limits, in numbers: zero real users; the warning's hit rate is 86.0% to 88.3% at 95%; the data covers 2025 and 2026 only. The next real test is a forward run on live demo positions through a volatile week, counting how many liquidations get at least 5 minutes' notice; below 80% would mean the rule needs rework.
 
 ## What doesn't work yet
