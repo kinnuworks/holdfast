@@ -98,7 +98,7 @@ Evidence, stated plainly: no real users yet; it was built for this hackathon. In
 > Evidence type: Our own break test (we tried to make it fail), with synthetic voices, not real users.
 > Data: 8 cap phrases and 3 phrases that aren't caps, each spoken by 8 macOS English voices (US, UK, Australian, Irish, Indian and South African accents), through the same speech path as the glasses. Baseline: none; any wrong cap fails it.
 > Result: 58 of 64 caps read right (90.6%, 95% interval 81.0% to 95.6%), 6 refused and asked again, 0 wrong; all 24 non-cap phrases refused.
-> Rerun: `node --import tsx evidence/voice-test.mjs` at commit f1171f5. Limits: synthetic voices in quiet audio; the parser wasn't changed after this run.
+> Rerun: `node --import tsx evidence/voice-test.mjs` at commit 2f2222c (first run f1171f5; rerun after a bug check made the parser stricter, same result). Limits: synthetic voices in quiet audio; the parser wasn't tuned to these phrases.
 
 > Claim: from the tap to stops resting on Binance takes about a second.
 > Evidence type: Test orders on a Binance demo account we control, not real users.
