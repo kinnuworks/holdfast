@@ -29,5 +29,8 @@ warmUp().then(() => console.log('speech model ready'), async err => {
   console.error(`model host check: ${probe}`)
 })
 
+// Binance refuses some regions (HTTP 451); say so at start rather than on the first card.
+fetch(`${base ?? 'https://demo-fapi.binance.com'}/fapi/v1/ping`).then(r => console.log(`binance reachable: HTTP ${r.status}`), e => console.error(`binance unreachable: ${e.message}`))
+
 const port = Number(process.env.PORT ?? 8787)
 serve({ fetch: app.fetch, port }, info => console.log(`server listening on ${info.port}`))
