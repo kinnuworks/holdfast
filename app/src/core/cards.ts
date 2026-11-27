@@ -50,7 +50,7 @@ export function render(v: View): Screen {
       const body = v.positions.length ? v.positions.slice(0, 4).map(positionLine).join('\n') : 'No open positions.'
       const unprotected = v.positions.some(p => p.existingStop === undefined)
       const foot = !v.positions.length ? ''
-        : v.lastCap ? `Tap: use your ${money(v.lastCap)} cap   Hold: say one`
+        : v.lastCap ? `Tap: use your ${money(v.lastCap)} cap   Hold: say another`
         : unprotected ? 'Hold ring and say your loss cap' : 'All positions have stops'
       return card(head.slice(0, 44), body, foot)
     }
@@ -61,7 +61,7 @@ export function render(v: View): Screen {
     case 'readback': {
       const lines = v.plan.lines.map(l => `${sym(l.symbol)}  ${l.action === 'keep' ? 'keep stop' : 'stop'} ${price(l.stop)}  -${money(l.lossAtStop)}`)
       const note = v.plan.lines.some(l => l.nearLiquidation)
-        ? `Liquidation sits just past these stops, so the\nmost you can lose is ${money(v.plan.totalLoss)} of your ${money(v.plan.cap)}.`
+        ? `These positions can only lose ${money(v.plan.totalLoss)} before\nliquidation, so the stops sit just inside it.`
         : 'all stops on mark, close-only'
       return card(`YOUR PLAN  cap ${money(v.plan.cap)}`, `${lines.slice(0, 3).join('\n')}\n${note}`, 'Tap: put on exchange   Swipe down: cancel')
     }
@@ -69,7 +69,7 @@ export function render(v: View): Screen {
       return card('NOT PLACED', v.reason.slice(0, 160), 'Hold to try another cap')
     case 'armed': {
       const ids = v.placed.map(p => `${sym(p.symbol)} stop ${price(Number(p.triggerPrice))}  #${p.algoId}`).concat(v.kept.map(s => `${sym(s)} existing stop kept`))
-      return card(v.until ? `ON BINANCE  until ${hhmm(v.until)}` : 'ON BINANCE', `${ids.slice(0, 4).join('\n')}\nThey work if the glasses die.`, 'Quiet unless liquidation < 10 min')
+      return card(v.until ? `ON BINANCE  meeting ends ${hhmm(v.until)}` : 'ON BINANCE', `${ids.slice(0, 3).join('\n')}\nThey stay on the exchange, even if\nthe glasses or phone die.`, 'Quiet unless a position nears liquidation')
     }
     case 'recap': {
       const r = v.recap

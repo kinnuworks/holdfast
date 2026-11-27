@@ -56,6 +56,7 @@ async function consoleSince() {
 const untilConsole = (text, ms) => until(`console "${text}"`, async () => (await consoleSince()).some(e => e.message.includes(text)), ms)
 
 let frame = 0
+for (const f of (await import('node:fs')).readdirSync(SHOTS)) if (/^walk-\d+/.test(f)) (await import('node:fs')).unlinkSync(`${SHOTS}/${f}`)
 async function glasses() {
   const r = await fetch(`${BASE}/api/screenshot/glasses`)
   if (!r.ok) throw new Error(`screenshot ${r.status}`)
@@ -106,6 +107,10 @@ try {
   const after = await api('/state', token)
   const unprotected = after.body.positions.filter(p => p.existingStop === undefined).map(p => p.symbol)
   if (unprotected.length) fail(`after arming, these positions still have no stop on the exchange: ${unprotected.join(', ')}`)
+  // The rough cut: the walk's frames as a clip (2 s each, green on black), for the README and the stranger test.
+  const cut = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '0.5', '-pattern_type', 'glob', '-i', `${SHOTS}/walk-*.png`,
+    '-filter_complex', 'color=black:s=576x288[bg];[bg][0:v]overlay=shortest=1,format=yuv420p', '-r', '10', `${SHOTS}/walk.mp4`], { stdio: 'inherit' })
+  await new Promise(res => cut.on('close', res))
   console.log(`sim-check ok: card -> read-back -> stops resting on Binance demo for ${after.body.positions.length} position(s); frames in ${SHOTS}/walk-*.png`)
   stopAll()
   process.exit(0)
