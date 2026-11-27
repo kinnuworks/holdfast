@@ -1,7 +1,7 @@
 {
-  "package_id": "app.headsup.g2",
+  "package_id": "app.holdfast.g2",
   "edition": "202601",
-  "name": "G2 app",
+  "name": "Holdfast",
   "version": "0.1.0",
   "min_app_version": "2.0.0",
   "min_sdk_version": "0.0.16",
