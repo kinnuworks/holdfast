@@ -94,6 +94,12 @@ Evidence, stated plainly: no real users yet; it was built for this hackathon. In
 > Result: 58 of 64 caps read right (90.6%, 95% interval 81.0% to 95.6%), 6 refused and asked again, 0 wrong; all 24 non-cap phrases refused.
 > Rerun: `node --import tsx evidence/voice-test.mjs` at commit f1171f5. Limits: synthetic voices in quiet audio; the parser wasn't changed after this run.
 
+> Claim: from the tap to stops resting on Binance takes about a second.
+> Evidence type: Test orders on a Binance demo account we control, not real users.
+> Data: 10 rounds on the live server (Railway, Amsterdam) against Binance's demo exchange on 2026-11-28, 20 stops placed. Baseline: none.
+> Result: the read-back appears in a median of 0.48 s; the second tap has both stops placed on the exchange and read back in a median of 1.24 s (slowest 1.32 s).
+> Rerun: `HOLDFAST_URL=... HOLDFAST_TOKEN=... node evidence/arm-latency.mjs 10`. Limits: one region, one time of day, two positions.
+
 Limits, in numbers: zero real users; the warning's hit rate is 86.0% to 88.3% at 95%; the data covers 2025 and 2026 only. The next real test is a forward run on live demo positions through a volatile week, counting how many liquidations get at least 5 minutes' notice; below 80% would mean the rule needs rework.
 
 ## What doesn't work yet
