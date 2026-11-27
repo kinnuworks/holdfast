@@ -32,23 +32,26 @@ function checked(s: Screen) {
 }
 
 /** The server is the page's own origin unless ?server= says otherwise; the pairing token comes from ?token= once. */
+// A packaged build (.ehpk) isn't served from our server, so it falls back to the live one.
+const HOME = location.protocol.startsWith('http') ? location.origin : (import.meta.env.VITE_HOLDFAST_SERVER ?? 'https://holdfast-production-2a619835.up.railway.app')
+
 async function config(store: Store) {
   const q = new URLSearchParams(location.search)
   // A pairing link sets the server and the token together, so a link can never send a saved token
   // to some other server. Without a token in the link, the saved pair (or this page's own origin) is used.
   if (q.get('token')) {
     await store.set('hf-token', q.get('token')!)
-    await store.set('hf-server', q.get('server') ?? location.origin)
+    await store.set('hf-server', q.get('server') ?? HOME)
   }
   if (!q.get('token') && !(await store.get('hf-token'))) {
-    const demo = await fetch(`${location.origin}/api/demo-pair`).then(r => (r.ok ? r.json() as Promise<{ token: string; cap: number }> : null), () => null)
+    const demo = await fetch(`${HOME}/api/demo-pair`).then(r => (r.ok ? r.json() as Promise<{ token: string; cap: number }> : null), () => null)
     if (demo) {
       await store.set('hf-token', demo.token)
-      await store.set('hf-server', location.origin)
+      await store.set('hf-server', HOME)
       if (!(await store.get('hf-last-cap'))) await store.set('hf-last-cap', String(demo.cap))
     }
   }
-  const server = (await store.get('hf-server')) ?? location.origin
+  const server = (await store.get('hf-server')) ?? HOME
   const token = await store.get('hf-token')
   // The pairing link can carry the user's usual cap, so one tap protects without speaking.
   const cap = Number(q.get('cap'))
