@@ -106,3 +106,19 @@ Limits, in numbers: zero real users; the warning's hit rate is 86.0% to 88.3% at
 - Everything runs on Binance's demo exchange with demo money, never a live account.
 - Only Binance USDⓈ-M futures in one-way mode. Hedge mode, spot and other exchanges aren't supported yet.
 - It hasn't run on physical G2 glasses yet, only in the official simulator.
+
+## Packaged build
+`npm run pack -w app` builds the glasses app and packs it as `holdfast.ehpk` for the Even app. The packaged app talks to the live server above and pairs itself with the public demo account. A built copy is attached to the GitHub release.
+
+## Built during the hackathon
+All of Holdfast's own code was written during the build week (Nov 23 to 29, 2026); the git history starts on Nov 27. What existed before Nov 23 and is used as it is: the Even Hub SDK, CLI and simulator; Binance's USDⓈ-M futures API and Demo Trading; open-source libraries (Hono, ical.js, Transformers.js running the Whisper base.en model, Vite, Vitest); and Binance's public mark-price history for the back-test.
+
+## Feature requests for the APIs we used
+1. Even Hub: let a background app put one time-critical card on the glasses, with the user's permission. Today the liquidation warning can't appear while another app is open.
+2. Even Hub: speech-to-text in the SDK. Every app that takes voice has to run its own model or pay for one; Holdfast runs Whisper on its server.
+3. Even Hub: a calendar read permission in `app.json`, so an app can see the next meeting without asking for a private iCal link.
+4. Binance: an API key permission that allows only reduce-only and close-position orders, so a protection app can hold a key that can never open or grow a position.
+5. Binance Demo Trading: the `/sapi` endpoints (key permissions, transfers between wallets), so apps can check a key's rights and run the track's "Move $500 from spot to margin" for real on demo money.
+
+## Licence
+MIT, see [LICENSE](LICENSE).
