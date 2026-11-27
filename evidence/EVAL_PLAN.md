@@ -51,7 +51,7 @@ Then one card per claim:
 
 Then a short limits paragraph, in numbers: zero real users, the interval, the data's years, and the next real test, with the metric and threshold that would change the conclusion.
 
-## Clarifications before the first run (2026-11-27 21:55 IST, committed before any test-slice day is downloaded)
+## Clarifications before the first run (2026-11-27 21:53 IST, committed before any test-slice day is downloaded)
 - Calm days: a day's range is the mean of the three symbols' daily mark-price range (high minus low over open); calm days come from days below the median of that mean, excluding the volatile days.
 - Liquidation price: isolated one-way position in the symbol's first bracket (cumulative amount 0), fees and funding ignored: long entry x (1 - 1/leverage) / (1 - mmr); short entry x (1 + 1/leverage) / (1 + mmr).
 - A position opens at the close of its opening bar (every 30th bar from 00:00 to 22:00 UTC). Warnings are evaluated at each later bar's close; the pace uses the closes of the previous 5 closed bars. Liquidation is the first bar whose low (long) or high (short) reaches the liquidation price.
