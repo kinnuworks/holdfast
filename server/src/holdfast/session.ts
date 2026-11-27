@@ -51,7 +51,7 @@ export function toPositions(risk: PositionRisk[], algos: AlgoOrder[], filters: F
     // The furthest counted stop decides the worst case, so that's the loss held against the cap.
     const counted = covered ? (full.length ? full : reduce) : []
     const nearest = counted.map(a => Number(a.triggerPrice)).sort((a, b) => side * (a - b))[0]
-    out.push({ symbol: r.symbol, side, qty: Math.abs(amt), mark, liq: Number(r.liquidationPrice) || 0, tickSize: f.tickSize,
+    out.push({ symbol: r.symbol, side, qty: Math.abs(amt), mark, liq: Number(r.liquidationPrice) || 0, tickSize: f.tickSize, pnl: Number(r.unRealizedProfit) || 0,
       ...(nearest !== undefined ? { existingStop: nearest } : {}) })
   }
   return out

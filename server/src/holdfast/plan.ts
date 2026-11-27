@@ -12,6 +12,7 @@ export type Position = {
   liq: number        // exchange's liquidation price (0 if none)
   tickSize: number
   existingStop?: number // trigger price of a resting stop that closes this position
+  pnl?: number          // the exchange's unrealized profit and loss, in USDT
 }
 
 export type StopLine = {

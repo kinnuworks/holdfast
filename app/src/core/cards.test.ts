@@ -61,3 +61,15 @@ describe('state previews', () => {
     expect(sc.boxes.map(b => b.text).join('').length).toBeLessThan(300)
   })
 })
+
+describe('PnL on the card', () => {
+  it('shows each position\'s open PnL and the total', () => {
+    const body = render({ kind: 'idle', now, lastCap: 100, meeting: null, positions: [
+      { symbol: 'ETHUSDT', side: 1, qty: 1, mark: 1670, liq: 1596, tickSize: 0.01, pnl: -12.4 },
+      { symbol: 'BTCUSDT', side: -1, qty: 0.03, mark: 59900, liq: 62650, tickSize: 0.1, pnl: 3.1 },
+    ] }).boxes[1].text
+    expect(body).toContain('ETH long 1  -$12  NO STOP')
+    expect(body).toContain('BTC short 0.03  +$3  NO STOP')
+    expect(body).toContain('Open PnL -$9')
+  })
+})

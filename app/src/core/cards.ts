@@ -47,10 +47,19 @@ function card(head: string, body: string, foot: string, look: Look = {}): Screen
   return { boxes }
 }
 
+const signed = (n: number) => `${n < 0 ? '-' : '+'}${money(Math.abs(n))}`
+
 export function positionLine(p: Position): string {
   const dir = p.side > 0 ? 'long' : 'short'
   const guard = p.existingStop !== undefined ? `stop ${price(p.existingStop)}` : 'NO STOP'
-  return `${sym(p.symbol)} ${dir} ${p.qty}  ${guard}`
+  const pnl = p.pnl !== undefined ? `  ${signed(p.pnl)}` : ''
+  return `${sym(p.symbol)} ${dir} ${p.qty}${pnl}  ${guard}`
+}
+
+/** The session's open profit and loss across positions, when the exchange reported it. */
+export function totalPnlLine(ps: Position[]): string | null {
+  if (!ps.length || ps.some(p => p.pnl === undefined)) return null
+  return `Open PnL ${signed(ps.reduce((n, p) => n + (p.pnl ?? 0), 0))}`
 }
 
 export function render(v: View): Screen {
@@ -67,7 +76,8 @@ export function render(v: View): Screen {
       }
       // Unprotected positions first: the line that needs a decision is the one read first.
       const byRisk = [...v.positions].sort((a, b) => Number(a.existingStop !== undefined) - Number(b.existingStop !== undefined))
-      const body = byRisk.length ? byRisk.slice(0, 4).map(positionLine).join('\n') : 'No open positions.'
+      const total = totalPnlLine(v.positions)
+      const body = byRisk.length ? [...byRisk.slice(0, total ? 3 : 4).map(positionLine), ...(total && v.positions.length > 1 ? [total] : [])].join('\n') : 'No open positions.'
       const unprotected = v.positions.some(p => p.existingStop === undefined)
       const foot = !v.positions.length ? ''
         : v.lastCap ? `Tap: use your ${money(v.lastCap)} cap   Hold: say another`

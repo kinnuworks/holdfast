@@ -1,7 +1,7 @@
 // Talks to the Holdfast server. The server holds the exchange key; the app holds only a
 // pairing token.
 
-export type Position = { symbol: string; side: 1 | -1; qty: number; mark: number; liq: number; tickSize: number; existingStop?: number }
+export type Position = { symbol: string; side: 1 | -1; qty: number; mark: number; liq: number; tickSize: number; existingStop?: number; pnl?: number }
 export type Meeting = { title: string; start: string; end: string }
 export type StopLine = { symbol: string; side: 1 | -1; action: 'place' | 'keep'; stop: number; lossAtStop: number; nearLiquidation?: boolean }
 export type Plan = { ok: true; cap: number; lines: StopLine[]; totalLoss: number } | { ok: false; cap: number; reason: string }

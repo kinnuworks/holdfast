@@ -4,8 +4,8 @@ import type { View } from './cards'
 
 const now = new Date()
 const at = (min: number) => new Date(now.getTime() + min * 60_000)
-const eth = { symbol: 'ETHUSDT', side: 1 as const, qty: 2, mark: 3640, liq: 3412, tickSize: 0.01 }
-const btc = { symbol: 'BTCUSDT', side: -1 as const, qty: 0.05, mark: 92220, liq: 98400, tickSize: 0.1, existingStop: 94100 }
+const eth = { symbol: 'ETHUSDT', side: 1 as const, qty: 2, mark: 3640, liq: 3412, tickSize: 0.01, pnl: -84.2 }
+const btc = { symbol: 'BTCUSDT', side: -1 as const, qty: 0.05, mark: 92220, liq: 98400, tickSize: 0.1, existingStop: 94100, pnl: 31.5 }
 
 export const FIXTURES: Record<string, View> = {
   loading: { kind: 'loading' },
