@@ -1,8 +1,10 @@
 // Speech to text on our own server: a small Whisper model run with ONNX on the CPU, so no
 // audio leaves the server and no speech key is needed. The model loads once, on first use.
-import { pipeline } from '@huggingface/transformers'
+import { env, pipeline } from '@huggingface/transformers'
 
 const MODEL = process.env.WHISPER_MODEL ?? 'Xenova/whisper-base.en'
+// The package folder can be read-only in a container; keep downloaded model files in a writable place.
+env.cacheDir = process.env.WHISPER_CACHE ?? '/tmp/holdfast-models'
 
 type Asr = (audio: Float32Array, opts?: Record<string, unknown>) => Promise<{ text: string } | { text: string }[]>
 let asr: Promise<Asr> | null = null
