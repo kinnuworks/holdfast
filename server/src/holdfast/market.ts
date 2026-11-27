@@ -21,7 +21,7 @@ export async function loadFilters(base?: string): Promise<Filters> {
 
 /** The last closed 1-minute mark-price closes, oldest first. */
 export async function closedMarkCloses(symbol: string, n = 6, base?: string): Promise<number[]> {
-  const rows = await publicGet<[number, string, string, string, string, string, number][]>(`/fapi/v1/markPriceKlines?symbol=${symbol}&interval=1m&limit=${n + 1}`, base)
+  const rows = await publicGet<[number, string, string, string, string, string, number][]>(`/fapi/v1/markPriceKlines?symbol=${encodeURIComponent(symbol)}&interval=1m&limit=${n + 1}`, base)
   const now = Date.now()
   return rows.filter(r => r[6] < now).slice(-n).map(r => Number(r[4]))
 }

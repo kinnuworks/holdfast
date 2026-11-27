@@ -19,6 +19,7 @@ function fakeApi(over: Partial<Record<keyof Api, unknown>> = {}) {
     watch: async () => ({ warnings: [] }),
     closeHalf: async (s: string) => { calls.push(`half:${s}`); return { orderId: 9, executedQty: '1.000', avgPrice: '3500' } },
     stt: async () => ({ transcript: 'cap my loss at three hundred' }),
+    recap: async () => { calls.push('recap'); return { since: 0, realized: -50, fills: [{ symbol: 'ETHUSDT', side: 'SELL', qty: 2, price: 3490, realizedPnl: -50, time: 1 }], positions: [] } },
     ...over,
   } as unknown as Api
   return { api, calls }
@@ -76,5 +77,21 @@ describe('controller', () => {
     const ctl = new Controller(api, () => {}, { store: memStore() })
     await ctl.start()
     expect(ctl.view).toEqual({ kind: 'error', message: 'no exchange key on the server' })
+  })
+})
+
+describe('after the meeting', () => {
+  it('shows what happened while away once the meeting has ended', async () => {
+    const { api, calls } = fakeApi()
+    let t = new Date('2026-11-30T08:25:00Z')
+    const ctl = new Controller(api, () => {}, { typed: async () => 'cap my loss at 300', store: memStore(), now: () => t })
+    await ctl.start()
+    await ctl.onInput({ kind: 'long', source: 'ring' })
+    await ctl.onInput({ kind: 'tap', source: 'ring' })
+    expect(ctl.view.kind).toBe('armed')
+    t = new Date('2026-11-30T09:31:00Z')
+    await ctl.tick()
+    expect(ctl.view.kind).toBe('recap')
+    expect(calls).toContain('recap')
   })
 })

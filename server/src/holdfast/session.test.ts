@@ -21,6 +21,7 @@ class TestExchange implements Exchange {
     this.algos.push(a)
     return a
   }
+  async trades(symbol: string) { return symbol === 'ETHUSDT' ? [{ symbol, id: 1, orderId: 9, side: 'SELL', price: '3541', qty: '2', realizedPnl: '-198', commission: '1.42', time: 2000 }] : [] }
   async cancelAlgo(algoId: number) { this.algos = this.algos.filter(a => a.algoId !== algoId); return {} }
   async reduceMarket(o: { symbol: string; positionSide: 1 | -1; quantity: string; clientOrderId: string }) {
     return { orderId: 7, status: 'FILLED', avgPrice: '3600', executedQty: o.quantity }
@@ -82,5 +83,14 @@ describe('demo reset', () => {
     await s.arm(planId!)
     expect(await s.resetDemo()).toBe(1)
     expect(ex.algos.map(a => a.clientAlgoId)).toEqual(['x'])
+  })
+})
+
+describe('recap', () => {
+  it('sums what the stops cost and lists what is still open', async () => {
+    const r = await new Session(new TestExchange(), async () => filters).recap(1000, ['ETHUSDT', 'BTCUSDT'])
+    expect(r.fills).toHaveLength(1)
+    expect(r.realized).toBeCloseTo(-199.42, 2)
+    expect(r.positions.map(p => p.symbol)).toEqual(['ETHUSDT', 'BTCUSDT'])
   })
 })

@@ -18,6 +18,7 @@ export class Controller {
   private planId: string | null = null
   private lastCap: number | null = null
   private meetingEnd: Date | null = null
+  private armed: { at: Date; symbols: string[]; cap: number; until: Date } | null = null
   private busy = false
 
   constructor(
@@ -54,6 +55,14 @@ export class Controller {
   async tick() {
     if (this.busy || !['idle', 'armed'].includes(this.view.kind)) return
     try {
+      // Once the meeting the stops were armed for is over, say what happened while away.
+      if (this.armed && this.now() >= this.armed.until) {
+        const a = this.armed
+        this.armed = null
+        const recap = await this.api.recap(a.at.getTime(), a.symbols)
+        this.set({ kind: 'recap', from: a.at, to: this.now(), recap, cap: a.cap })
+        return
+      }
       const { warnings } = await this.api.watch()
       const w: Warning | undefined = warnings.sort((a, b) => (a.minutes ?? 0) - (b.minutes ?? 0))[0]
       if (w) this.set({ kind: 'warning', warning: w })
@@ -121,6 +130,7 @@ export class Controller {
           this.planId = null
           this.lastCap = v.plan.cap
           await this.opts.store.set('hf-last-cap', String(v.plan.cap))
+          if (this.meetingEnd) this.armed = { at: this.now(), symbols: v.plan.lines.map(l => l.symbol), cap: v.plan.cap, until: this.meetingEnd }
           this.set({ kind: 'armed', placed: r.placed, kept: r.kept, until: this.meetingEnd })
         } else if (input.kind === 'down') {
           this.planId = null
@@ -133,6 +143,7 @@ export class Controller {
         return
       case 'armed':
       case 'closed':
+      case 'recap':
         if (input.kind === 'tap') await this.refresh()
         return
       case 'warning':

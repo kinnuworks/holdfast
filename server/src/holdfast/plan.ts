@@ -71,6 +71,7 @@ export function buildPlan(positions: Position[], cap: number): Plan {
       if (p.side * (stop - inside) < 0) { stop = inside; nearLiquidation = true } // never let liquidation come first
     }
     stop = roundTowardMark(p, stop)
+    if (!(stop >= p.tickSize)) return { ok: false, cap, reason: `$${cap} would put the ${p.symbol} stop at or below zero. Try a smaller cap.` }
     if (p.side * (p.mark - stop) < MIN_STOP_DISTANCE * p.mark) {
       return { ok: false, cap, reason: `$${cap} is too tight for ${p.symbol}: its stop would sit within 0.2% of the price.` }
     }

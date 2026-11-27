@@ -1,6 +1,8 @@
 import { waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
 import { Api } from './core/api'
+import { render } from './core/cards'
 import { Controller, type Store } from './core/controller'
+import { FIXTURES } from './core/fixtures'
 import { validate, type Input, type Screen } from './core/screen'
 import { BridgeRenderer } from './render/bridge'
 import { BridgeMic, bridgeStore, webStore } from './render/mic'
@@ -31,13 +33,19 @@ function checked(s: Screen) {
 /** The server is the page's own origin unless ?server= says otherwise; the pairing token comes from ?token= once. */
 async function config(store: Store) {
   const q = new URLSearchParams(location.search)
-  const server = q.get('server') ?? (await store.get('hf-server')) ?? location.origin
-  const token = q.get('token') ?? (await store.get('hf-token'))
-  if (q.get('server')) await store.set('hf-server', server)
-  if (q.get('token')) await store.set('hf-token', q.get('token')!)
+  // A pairing link sets the server and the token together, so a link can never send a saved token
+  // to some other server. Without a token in the link, the saved pair (or this page's own origin) is used.
+  if (q.get('token')) {
+    await store.set('hf-token', q.get('token')!)
+    await store.set('hf-server', q.get('server') ?? location.origin)
+  }
+  const server = (await store.get('hf-server')) ?? location.origin
+  const token = await store.get('hf-token')
   // The pairing link can carry the user's usual cap, so one tap protects without speaking.
   const cap = Number(q.get('cap'))
-  if (cap > 0 && !(await store.get('hf-last-cap'))) await store.set('hf-last-cap', String(cap))
+  if (cap > 0 && cap <= 10_000_000 && !(await store.get('hf-last-cap'))) await store.set('hf-last-cap', String(cap))
+  // Keep the token out of the address bar and history once it's stored.
+  if (q.get('token')) history.replaceState(null, '', location.pathname)
   return { server, token }
 }
 
@@ -58,6 +66,14 @@ if (bridge) {
   await ctl.start()
   setInterval(() => void ctl.tick(), WATCH_EVERY_MS)
   console.log('APP_READY bridge')
+} else if (new URLSearchParams(location.search).has('state')) {
+  // Design and QA only: one screen with illustrative data, never the live account.
+  const out = new WebRenderer(root)
+  const kind = new URLSearchParams(location.search).get('state') ?? ''
+  const view = FIXTURES[kind]
+  out.render(checked(view ? render(view) : render({ kind: 'error', message: `no such state "${kind}". Try: ${Object.keys(FIXTURES).join(', ')}` })))
+  out.setNote(`State preview with illustrative data: ${kind}. States: ${Object.keys(FIXTURES).join(', ')}`)
+  console.log('APP_READY state')
 } else {
   const out = new WebRenderer(root)
   const { server, token } = await config(webStore)

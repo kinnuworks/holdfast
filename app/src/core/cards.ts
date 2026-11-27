@@ -1,5 +1,5 @@
 // Every screen Holdfast shows, as words in three boxes. Pure: state in, screen out.
-import type { Meeting, Placed, Plan, Position, Warning } from './api'
+import type { Meeting, Placed, Plan, Position, Recap, Warning } from './api'
 import type { Box, Screen } from './screen'
 
 export type View =
@@ -13,6 +13,7 @@ export type View =
   | { kind: 'armed'; placed: Placed[]; kept: string[]; until: Date | null }
   | { kind: 'warning'; warning: Warning }
   | { kind: 'closed'; symbol: string; qty: string; avgPrice: string; orderId: number }
+  | { kind: 'recap'; from: Date; to: Date; recap: Recap; cap: number | null }
 
 const sym = (s: string) => s.replace(/USDT$/, '')
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
@@ -69,6 +70,19 @@ export function render(v: View): Screen {
     case 'armed': {
       const ids = v.placed.map(p => `${sym(p.symbol)} stop ${price(Number(p.triggerPrice))}  #${p.algoId}`).concat(v.kept.map(s => `${sym(s)} existing stop kept`))
       return card(v.until ? `ON BINANCE  until ${hhmm(v.until)}` : 'ON BINANCE', `${ids.slice(0, 4).join('\n')}\nThey work if the glasses die.`, 'Quiet unless liquidation < 10 min')
+    }
+    case 'recap': {
+      const r = v.recap
+      const filled = new Set(r.fills.map(f => f.symbol))
+      const lines = [...filled].map(symbol => {
+        const fs = r.fills.filter(f => f.symbol === symbol)
+        const qty = fs.reduce((n, f) => n + f.qty, 0)
+        const pnl = fs.reduce((n, f) => n + f.realizedPnl, 0)
+        return `${sym(symbol)} stop filled ${price(fs[fs.length - 1].price)}  ${pnl < 0 ? '-' : '+'}${money(Math.abs(pnl))}${qty ? '' : ''}`
+      })
+      for (const p of r.positions.filter(p => !filled.has(p.symbol))) lines.push(`${sym(p.symbol)} still open, ${p.existingStop !== undefined ? `stop ${price(p.existingStop)}` : 'NO STOP'}`)
+      const used = r.realized < 0 && v.cap ? `Loss used: ${money(-r.realized)} of your ${money(v.cap)}` : r.fills.length ? `Realized: ${r.realized < 0 ? '-' : '+'}${money(Math.abs(r.realized))}` : 'Nothing filled while you were away.'
+      return card(`WHILE AWAY  ${hhmm(v.from)}-${hhmm(v.to)}`, `${lines.slice(0, 3).join('\n')}\n${used}`, 'Tap: back to positions')
     }
     case 'closed':
       return card(`${sym(v.symbol)}  HALF CLOSED`, `${v.qty} at ${v.avgPrice}\norder #${v.orderId}\nThe rest keeps its stop.`, 'Tap: back to positions')

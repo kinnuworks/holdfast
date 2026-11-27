@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { render, type View } from './cards'
 import { validate } from './screen'
+import { FIXTURES } from './fixtures'
 
 const now = new Date('2026-11-30T08:25:00Z')
 const views: View[] = [
@@ -24,6 +25,9 @@ const views: View[] = [
   },
   { kind: 'armed', placed: [{ algoId: 123, symbol: 'ETHUSDT', triggerPrice: '3541.00' }], kept: ['BTCUSDT'], until: new Date('2026-11-30T09:30:00Z') },
   { kind: 'warning', warning: { symbol: 'ETHUSDT', side: 1, minutes: 8, distance: 0.02 } },
+  { kind: 'recap', from: new Date('2026-11-30T08:30:00Z'), to: new Date('2026-11-30T09:32:00Z'), cap: 300,
+    recap: { since: 0, realized: -191.4, fills: [{ symbol: 'ETHUSDT', side: 'SELL', qty: 2, price: 3541, realizedPnl: -191.4, time: 1 }],
+      positions: [{ symbol: 'BTCUSDT', side: 1, qty: 0.1, mark: 92220, liq: 83500, tickSize: 0.1, existingStop: 91200 }] } },
 ]
 
 describe('cards', () => {
@@ -38,5 +42,22 @@ describe('cards', () => {
   })
   it('keeps every screen within a glance (under 300 characters)', () => {
     for (const v of views) expect(render(v).boxes.map(b => b.text).join('').length).toBeLessThan(300)
+  })
+})
+
+describe('recap card', () => {
+  it('says what filled, what is still open and how much of the cap was used', () => {
+    const body = render(views[views.length - 1]).boxes[1].text
+    expect(body).toContain('ETH stop filled 3,541  -$191')
+    expect(body).toContain('BTC still open, stop 91,200')
+    expect(body).toContain('Loss used: $191 of your $300')
+  })
+})
+
+describe('state previews', () => {
+  it.each(Object.entries(FIXTURES))('%s fits the display', (_k, v) => {
+    const sc = render(v)
+    expect(validate(sc)).toEqual([])
+    expect(sc.boxes.map(b => b.text).join('').length).toBeLessThan(300)
   })
 })

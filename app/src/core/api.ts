@@ -6,6 +6,8 @@ export type Meeting = { title: string; start: string; end: string }
 export type StopLine = { symbol: string; side: 1 | -1; action: 'place' | 'keep'; stop: number; lossAtStop: number; nearLiquidation?: boolean }
 export type Plan = { ok: true; cap: number; lines: StopLine[]; totalLoss: number } | { ok: false; cap: number; reason: string }
 export type Placed = { algoId: number; symbol: string; triggerPrice: string }
+export type Fill = { symbol: string; side: string; qty: number; price: number; realizedPnl: number; time: number }
+export type Recap = { since: number; fills: Fill[]; realized: number; positions: Position[] }
 export type Warning = { symbol: string; side: 1 | -1; minutes: number | null; distance: number }
 
 export class Api {
@@ -29,6 +31,10 @@ export class Api {
 
   arm(planId: string) {
     return this.call<{ placed: Placed[]; kept: string[] }>('/arm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ planId }) })
+  }
+
+  recap(since: number, symbols: string[]) {
+    return this.call<Recap>(`/recap?since=${since}&symbols=${symbols.map(encodeURIComponent).join(',')}`)
   }
 
   watch() { return this.call<{ warnings: Warning[] }>('/watch') }

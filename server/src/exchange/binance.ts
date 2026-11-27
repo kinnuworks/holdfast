@@ -48,6 +48,11 @@ export class BinanceFutures {
   algoOrder(algoId: number) { return this.signed<AlgoOrder>('GET', '/fapi/v1/algoOrder', { algoId }) }
   cancelAlgo(algoId: number) { return this.signed<unknown>('DELETE', '/fapi/v1/algoOrder', { algoId }) }
 
+  /** Fills on one symbol since a time (ms). */
+  trades(symbol: string, startTime: number) {
+    return this.signed<UserTrade[]>('GET', '/fapi/v1/userTrades', { symbol, startTime })
+  }
+
   /** A stop that closes the whole position when the mark price reaches the trigger. */
   placeCloseStop(o: { symbol: string; positionSide: 1 | -1; trigger: number; clientAlgoId: string }) {
     return this.signed<AlgoOrder>('POST', '/fapi/v1/algoOrder', {
@@ -70,6 +75,8 @@ export type PositionRisk = {
   symbol: string; positionSide: string; positionAmt: string; entryPrice: string; markPrice: string
   unRealizedProfit: string; liquidationPrice: string; notional: string; isolatedMargin?: string; updateTime: number
 }
+
+export type UserTrade = { symbol: string; id: number; orderId: number; side: string; price: string; qty: string; realizedPnl: string; commission: string; time: number }
 
 export type AlgoOrder = {
   algoId: number; clientAlgoId: string; algoType: string; orderType: string; symbol: string; side: string
