@@ -79,9 +79,11 @@ try {
   const before = await glasses('sim-ready')
   await input('click')
   await untilConsole('INPUT tap', 5000)
-  await sleep(600)
-  const after = await glasses('sim-after-tap')
-  if (before.equals(after)) fail('the glasses display did not change after a tap')
+  // Each text box is a separate Bluetooth write, so wait for the frame to change (up to 4 s).
+  let after = before
+  const end = Date.now() + 4000
+  while (Date.now() < end && before.equals(after)) { await sleep(250); after = await glasses('sim-after-tap') }
+  if (before.equals(after)) fail('the glasses display did not change within 4 s of a tap')
   console.log(`sim-check ok: app ready on the bridge, tap changed the display; shots in ${SHOTS}/`)
   stopAll()
   process.exit(0)
