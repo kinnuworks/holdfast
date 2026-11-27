@@ -467,7 +467,7 @@
    "voice": "Aman",
    "said": "Cap my loss at three hundred.",
    "want": 300,
-   "heard": "Cap my loss at 300.",
+   "heard": "at my loss at 300.",
    "got": 300,
    "outcome": "right"
   },
@@ -491,7 +491,7 @@
    "voice": "Aman",
    "said": "Limit my loss to one thousand.",
    "want": 1000,
-   "heard": "Bopi Moshai Npolta, Niranshan Iclav1000",
+   "heard": "LEME1000",
    "got": null,
    "outcome": "refused"
   },
@@ -507,7 +507,7 @@
    "voice": "Aman",
    "said": "Cap the loss at seventy five dollars.",
    "want": 75,
-   "heard": "Capital loss at $75.",
+   "heard": "Captain loss at $75.",
    "got": 75,
    "outcome": "right"
   },
@@ -539,7 +539,7 @@
    "voice": "Aman",
    "said": "Close everything now.",
    "want": null,
-   "heard": "Close everything now.",
+   "heard": "Close everything in.",
    "got": null,
    "outcome": "right"
   },
@@ -547,7 +547,7 @@
    "voice": "Aman",
    "said": "Remind me after the meeting.",
    "want": null,
-   "heard": "Allocrificite Locking Michel of Mufilladelphia, NASA for Prince Teacher and Yale-Karaken.",
+   "heard": "Here are the first things that we have to do.",
    "got": null,
    "outcome": "right"
   },
