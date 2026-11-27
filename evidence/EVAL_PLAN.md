@@ -60,5 +60,16 @@ Then a short limits paragraph, in numbers: zero real users, the interval, the da
 - Margin-call baseline: margin ratio = mark x mmr / (entry / leverage + side x (mark - entry)), warning at 80%.
 - Script: evidence/backtest.py (select, download, fetch-brackets, run). The maintenance rates come from GET /fapi/v1/leverageBracket on the demo host (a signed request) and are saved to evidence/data/brackets.json.
 
+## Second question: a one-hour meeting with and without the stops (added 2026-11-28 03:50 IST, committed before its run)
+This question was added after the first run. It uses the same test-slice days, which were already opened for the first question; nothing in Holdfast's stop placement was set or changed on them (the 0.3% liquidation buffer is in server/src/holdfast/plan.ts since the first build).
+- Question: on the most volatile days of 2025 and 2026, how often is a leveraged position left without a stop through a one-hour meeting liquidated before the meeting ends, and how often do the stops Holdfast places close it first?
+- Positions: the first question's grid on the volatile days (isolated, opened at every 30th bar from 00:00 to 22:00 UTC, long and short, 10x and 20x, first-bracket liquidation price). The meeting is the 60 one-minute bars after the opening bar.
+- Stops, two settings: (a) the widest stop Holdfast will place, 0.3% of the entry price inside the liquidation price (what any cap larger than the position can lose turns into); (b) a cap of half the position's margin (stop where the loss equals half the margin). A stop triggers on the first bar whose mark-price low (long) or high (short) reaches it.
+- Metric: among positions liquidated during the meeting without a stop, the share the stop closes first. A bar that reaches both the stop and the liquidation price counts as a failure (liquidation assumed first), because a 1-minute bar can't say which came first. Interval: 95% Wilson.
+- Also reported: the share of all positions liquidated during the meeting without a stop, per leverage.
+- Success rule: setting (a) closes the position first in at least 95% of the meeting liquidations (point estimate).
+- Limits stated with the result: mark-price bars only; Binance triggers stop-market orders on the mark price and fills them at market, so the fill price and slippage are not modelled; fees and funding ignored.
+- Script: evidence/meeting.py (reads the downloaded days, writes evidence/results/meeting.md and meeting.json).
+
 ## Changes after the first run
 <None yet. Each change: the date, what changed, and why.>
