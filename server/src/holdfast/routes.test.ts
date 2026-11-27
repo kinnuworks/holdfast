@@ -25,4 +25,9 @@ describe('holdfast routes', () => {
     expect(res.status).toBe(200)
     expect((await res.json()).transcript).toBe('cap my loss at 300')
   })
+  it('pairs the bare URL on the public demo only', async () => {
+    const demo = await buildApp({ ...deps, token: 'a-long-enough-token', demo: true }).request('/api/demo-pair')
+    expect(await demo.json()).toEqual({ token: 'a-long-enough-token', cap: 100 })
+    expect((await buildApp({ ...deps, token: 'a-long-enough-token' }).request('/api/demo-pair')).status).toBe(404)
+  })
 })

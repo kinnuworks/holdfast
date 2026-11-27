@@ -40,6 +40,14 @@ async function config(store: Store) {
     await store.set('hf-token', q.get('token')!)
     await store.set('hf-server', q.get('server') ?? location.origin)
   }
+  if (!q.get('token') && !(await store.get('hf-token'))) {
+    const demo = await fetch(`${location.origin}/api/demo-pair`).then(r => (r.ok ? r.json() as Promise<{ token: string; cap: number }> : null), () => null)
+    if (demo) {
+      await store.set('hf-token', demo.token)
+      await store.set('hf-server', location.origin)
+      if (!(await store.get('hf-last-cap'))) await store.set('hf-last-cap', String(demo.cap))
+    }
+  }
   const server = (await store.get('hf-server')) ?? location.origin
   const token = await store.get('hf-token')
   // The pairing link can carry the user's usual cap, so one tap protects without speaking.
@@ -88,7 +96,7 @@ if (bridge && previewState) {
   const out = new WebRenderer(root)
   out.render(checked(render({ kind: 'loading' }))) // never a blank lens while the first read is in flight
   const { server, token } = await config(webStore)
-  const typed = async () => window.prompt('No microphone here, so type what you would say, e.g. "cap my loss at three hundred"')
+  const typed = async () => window.prompt('No microphone here, so type what you would say, e.g. "cap my loss at one hundred"')
   const api = new Api(server, token ?? '')
   const ctl = new Controller(api, s => out.render(checked(s)), { typed, store: webStore, ...(WebMic.available() ? { mic: new WebMic() } : {}) })
   // On the public demo account every visit starts from an unprotected position.

@@ -1,17 +1,17 @@
 # Holdfast
 
-Five minutes before a meeting, your Even G2 glasses show who you're meeting and which trade has no stop. Hold the ring, say "cap my loss at three hundred", tap once, and the stops are resting on Binance.
+Five minutes before a meeting, your Even G2 glasses show who you're meeting and which trade has no stop. Hold the ring, say "cap my loss at one hundred", tap once, and the stops are resting on Binance.
 
 It needs the glasses because the moment comes in a corridor on the way into a room, where you can't stop to unlock a phone and open an exchange app. The glasses show one card and the ring confirms it.
 
-![Holdfast in the Even Hub simulator on Binance's demo exchange: the card five minutes before a meeting, the read-back of a $300 cap, and the stops placed with their order IDs](docs/holdfast-walk.gif)
+![Holdfast in the Even Hub simulator on Binance's demo exchange: the card five minutes before a meeting, the read-back of a cap, and the stops placed with their order IDs](docs/holdfast-walk.gif)
 
 Live preview: https://holdfast-production-2a619835.up.railway.app (the same glasses screens in a browser, on our own Binance demo account)
 
 ## Try it in 30 seconds
-1. Open the live preview link from the submission. It carries a demo pairing token.
+1. Open https://holdfast-production-2a619835.up.railway.app. It connects to our Binance demo account by itself.
 2. The card shows the next meeting and the demo account's open positions.
-3. Press and hold "Hold to speak", say a cap such as "cap my loss at three hundred", and let go (or press Tap to use the $300 cap). Press Tap on the read-back: the stops go to Binance's demo exchange and the card shows their order IDs.
+3. Press and hold "Hold to speak", say a cap such as "cap my loss at one hundred", and let go (or press Tap to use the $100 cap). Press Tap on the read-back: the stops go to Binance's demo exchange and the card shows their order IDs.
 
 ## Who it's for
 Crypto futures traders who hold leveraged positions through a working day. Crypto prop-firm traders are the sharpest case: HyroTrader runs all trading on demo accounts with real exchange data and lets traders create their own API key on their Bybit demo account, so a demo account is the account they're judged on. Drawdown guards for prop-firm accounts already sell on the MQL5 Market for MetaTrader (for example Prop Firm Risk Guardian PRO, a paid edition). Holdfast runs on Binance today; Bybit is the next exchange.
@@ -55,10 +55,10 @@ BINANCE_FUTURES_TESTNET_API_KEY=... BINANCE_FUTURES_TESTNET_SECRET=... HOLDFAST_
 To run the glasses app in the Even Hub simulator:
 
 ```bash
-npx evenhub-simulator "http://127.0.0.1:8787/?token=pick-a-token&cap=300"
+npx evenhub-simulator "http://127.0.0.1:8787/?token=pick-a-token&cap=100"
 ```
 
-On G2, run `npx evenhub qr --url "http://<your-computer's-ip>:8787/?token=pick-a-token&cap=300"` and scan the code with the Even app.
+On G2, run `npx evenhub qr --url "http://<your-computer's-ip>:8787/?token=pick-a-token&cap=100"` and scan the code with the Even app.
 
 `./check.sh` runs the type checks, the unit tests, the build, and a walk through the demo path in the official simulator against the Binance demo account.
 

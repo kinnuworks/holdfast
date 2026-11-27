@@ -101,7 +101,7 @@ try {
   if (state.status !== 200) fail(`server /state: ${state.body.error}`)
   if (!state.body.positions.length) fail('the demo account has no open position: run scripts/demo-reset.mjs first')
 
-  start('node_modules/.bin/evenhub-simulator', [`http://127.0.0.1:${PORT}/?token=${token}&cap=300`, '--automation-port', String(AUTO), '--no-glow'])
+  start('node_modules/.bin/evenhub-simulator', [`http://127.0.0.1:${PORT}/?token=${token}&cap=100`, '--automation-port', String(AUTO), '--no-glow'])
   await until('simulator automation API', async () => (await (await fetch(`${BASE}/api/ping`)).text()).includes('pong'), 30000)
   await untilConsole('APP_READY bridge', 30000)
   await sleep(800)
