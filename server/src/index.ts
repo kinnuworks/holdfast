@@ -22,7 +22,12 @@ const app = buildApp({
 app.use('/*', serveStatic({ root: process.env.APP_DIST ?? '../app/dist' }))
 
 // Load the speech model now so the first spoken plan doesn't wait for it.
-warmUp().then(() => console.log('speech model ready'), err => console.error('speech model failed to load:', err))
+warmUp().then(() => console.log('speech model ready'), async err => {
+  console.error('speech model failed to load:', err)
+  // Say why: is the model host reachable from here?
+  const probe = await fetch('https://huggingface.co/Xenova/whisper-base.en/resolve/main/config.json').then(r => `HTTP ${r.status}`, e => `network error ${(e as Error).message}`)
+  console.error(`model host check: ${probe}`)
+})
 
 const port = Number(process.env.PORT ?? 8787)
 serve({ fetch: app.fetch, port }, info => console.log(`server listening on ${info.port}`))
