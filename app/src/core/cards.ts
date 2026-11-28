@@ -127,9 +127,8 @@ export function render(v: View): Screen {
       const filled = new Set(r.fills.map(f => f.symbol))
       const lines = [...filled].map(symbol => {
         const fs = r.fills.filter(f => f.symbol === symbol)
-        const qty = fs.reduce((n, f) => n + f.qty, 0)
         const pnl = fs.reduce((n, f) => n + f.realizedPnl, 0)
-        return `${sym(symbol)} stop filled ${price(fs[fs.length - 1].price)}  ${pnl < 0 ? '-' : '+'}${money(Math.abs(pnl))}${qty ? '' : ''}`
+        return `${sym(symbol)} stop filled ${price(fs[fs.length - 1].price)}  ${pnl < 0 ? '-' : '+'}${money(Math.abs(pnl))}`
       })
       for (const p of r.positions.filter(p => !filled.has(p.symbol))) lines.push(`${sym(p.symbol)} still open, ${p.existingStop !== undefined ? `stop ${price(p.existingStop)}` : 'NO STOP'}`)
       const used = r.realized < 0 && v.cap ? `Loss used: ${money(-r.realized)} of your ${money(v.cap)}` : r.fills.length ? `Realized: ${r.realized < 0 ? '-' : '+'}${money(Math.abs(r.realized))}` : 'Nothing filled while you were away.'
