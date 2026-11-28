@@ -156,7 +156,7 @@ export class Controller {
         return
       case 'idle':
         if (input.kind === 'long') return this.listen()
-        if (input.kind === 'tap' && this.lastCap && v.positions.length) return this.proposeFrom({ cap: this.lastCap })
+        if (input.kind === 'tap' && this.lastCap && v.positions.some(p => p.existingStop === undefined)) return this.proposeFrom({ cap: this.lastCap })
         return
       case 'listening':
         if (input.kind === 'long-release' || input.kind === 'tap') return this.finishListening()

@@ -82,8 +82,9 @@ export function render(v: View): Screen {
       const body = byRisk.length ? [...byRisk.slice(0, total ? 3 : 4).map(positionLine), ...(total && v.positions.length > 1 ? [total] : [])].join('\n') : 'No open positions.'
       const unprotected = v.positions.some(p => p.existingStop === undefined)
       const foot = !v.positions.length ? ''
+        : !unprotected ? 'All positions have stops'
         : v.lastCap ? `Tap: use your ${money(v.lastCap)} cap   Hold: say another`
-        : unprotected ? 'Hold ring and say your loss cap' : 'All positions have stops'
+        : 'Hold ring and say your loss cap'
       return card(head.slice(0, 44), body, foot)
     }
     case 'listening':
@@ -91,11 +92,17 @@ export function render(v: View): Screen {
     case 'thinking':
       return card('WORKING IT OUT', v.heard ? `"${v.heard.slice(0, 120)}"` : '', '')
     case 'readback': {
-      const lines = v.plan.lines.map(l => `${sym(l.symbol)}  ${l.action === 'keep' ? 'keep stop' : 'stop'} ${price(l.stop)}  -${money(l.lossAtStop)}`)
+      const ls = v.plan.lines
+      // Show cents when whole dollars would add up past the cap, so the card never seems to break it.
+      const cents = ls.reduce((n, l) => n + Math.round(l.lossAtStop), 0) > v.plan.cap
+      const loss = (x: number) => cents ? `$${x.toFixed(2)}` : money(x)
+      // The tap places every line, so none is hidden: past three, the rest are named on one line.
+      const lines = (ls.length > 3 ? ls.slice(0, 2) : ls).map(l => `${sym(l.symbol)}  ${l.action === 'keep' ? 'keep stop' : 'stop'} ${price(l.stop)}  -${loss(l.lossAtStop)}`)
+      if (ls.length > 3) lines.push(`+${ls.length - 2} more stops: ${ls.slice(2).map(l => sym(l.symbol)).join(', ')}`.slice(0, 46))
       const note = v.plan.lines.some(l => l.nearLiquidation)
         ? `Stops sit just inside liquidation (-${money(v.plan.totalLoss)}).\nA one-minute crash can still beat them.`
         : 'all stops on mark, close-only'
-      return card(`YOUR PLAN  cap ${money(v.plan.cap)}`, `${lines.slice(0, 3).join('\n')}\n${note}`, 'Tap: put on exchange   Swipe down: cancel')
+      return card(`YOUR PLAN  cap ${money(v.plan.cap)}`, `${lines.join('\n')}\n${note}`, 'Tap: put on exchange   Swipe down: cancel')
     }
     case 'rejected':
       return card('NOT PLACED', v.reason.slice(0, 160), 'Hold to try another cap')

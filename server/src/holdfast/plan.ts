@@ -58,9 +58,10 @@ export function buildPlan(positions: Position[], cap: number): Plan {
       remaining -= loss
     } else open.push(p)
   }
-  if (remaining <= 0 && open.length > 0) {
+  if (remaining < 0 || (remaining <= 0 && open.length > 0)) {
     return { ok: false, cap, reason: `Your existing stops already risk $${round2(cap - remaining)}, more than the $${cap} cap.` }
   }
+  if (open.length === 0) return { ok: false, cap, reason: `Every position already has a stop; together they risk $${round2(cap - remaining)}.` }
 
   // Share what is left in proportion to each unprotected position's notional.
   const totalNotional = open.reduce((a, p) => a + p.qty * p.mark, 0)
@@ -80,6 +81,8 @@ export function buildPlan(positions: Position[], cap: number): Plan {
     lines.push({ symbol: p.symbol, side: p.side, action: 'place', stop, lossAtStop: round2(lossAt(p, stop)), ...(nearLiquidation ? { nearLiquidation } : {}) })
   }
   const totalLoss = round2(lines.reduce((a, l) => a + l.lossAtStop, 0))
+  // A last guard: whatever the rounding, a plan that could lose more than the cap is never offered.
+  if (totalLoss > cap) return { ok: false, cap, reason: `These stops would risk $${totalLoss}, more than the $${cap} cap. Try a slightly larger cap.` }
   return { ok: true, cap, lines, totalLoss }
 }
 
