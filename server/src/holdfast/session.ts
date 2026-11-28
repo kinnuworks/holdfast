@@ -112,9 +112,13 @@ export class Session {
   async resetDemo(olderThanMs = 3 * 60_000): Promise<number> {
     // Only stops older than a few minutes, so two visitors at once don't undo each other.
     const ours = (await this.ex.openAlgoOrders()).filter(a => a.clientAlgoId.startsWith('hf-') && this.now() - a.createTime > olderThanMs)
-    for (const a of ours) await this.ex.cancelAlgo(a.algoId)
+    // Each stop on its own: one failed cancel must not leave the rest of the demo stuck showing stops.
+    let cancelled = 0
+    for (const a of ours) {
+      try { await this.ex.cancelAlgo(a.algoId); cancelled++ } catch (e) { console.error(`demo reset: cancel ${a.algoId}: ${(e as Error).message}`) }
+    }
     if (ours.length) this.cached = null
-    return ours.length
+    return cancelled
   }
 
   /** Places the plan's new stops. Same planId twice places nothing new (client ids are fixed). */
