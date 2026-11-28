@@ -30,12 +30,12 @@ The card also shows each position's open profit and loss from the exchange, and 
 During the meeting the glasses stay quiet. They interrupt only when a position would reach its liquidation price within ten minutes at the current pace, and that card has one action: close half.
 
 ## Safety and data
-- Money: Holdfast only places close-only stops (`closePosition`) and reduce-only market orders, so it can't open or grow a position. Stops trigger on the mark price with Binance's price protection and never sit past the liquidation price. A tap arms exactly the plan the glasses read back, and the server checks the positions again before placing anything.
-- Which exchange: the server refuses any Binance host except the demo one unless `ALLOW_LIVE=1` is set, and the public demo can never run live.
+- Money: Holdfast only places close-only stops (`closePosition`) and reduce-only market orders, so it can't open or grow a position ([server/src/exchange/binance.ts](server/src/exchange/binance.ts)). Stops trigger on the mark price with Binance's price protection and never sit past the liquidation price ([server/src/holdfast/plan.ts](server/src/holdfast/plan.ts)). A tap arms exactly the plan the glasses read back, and the server checks the positions again before placing anything ([server/src/holdfast/session.ts](server/src/holdfast/session.ts)).
+- Which exchange: the server refuses any Binance host except the demo one unless `ALLOW_LIVE=1` is set, and the public demo can never run live ([server/src/holdfast/guard.ts](server/src/holdfast/guard.ts)).
 - Keys: the exchange key lives only on the server. The glasses app holds a pairing token and nothing else, and its `app.json` lets it talk to our server only.
-- Voice: the glasses' audio goes to our own server, where a local Whisper model transcribes it; no audio goes to a third party, and none is kept. A deterministic parser reads the cap, and anything unclear is refused, not guessed.
+- Voice: the glasses' audio goes to our own server, where a local Whisper model transcribes it; no audio goes to a third party, and none is kept. A deterministic parser reads the cap, and anything unclear is refused, not guessed. Transcription: [server/src/whisper.ts](server/src/whisper.ts); the parser: [server/src/holdfast/parse.ts](server/src/holdfast/parse.ts).
 - Calendar: the private iCal link is read for the next meeting and cached for a minute in memory; nothing about meetings is stored.
-- Limits: upload and request-size limits, a per-address rate limit, a cooldown on "close half", and constant-time token checks.
+- Limits: upload and request-size limits, a per-address rate limit, a cooldown on "close half", and constant-time token checks ([server/src/holdfast/guard.ts](server/src/holdfast/guard.ts), [server/src/holdfast/routes.ts](server/src/holdfast/routes.ts)).
 
 ## How it uses Even Hub
 - `@evenrealities/even_hub_sdk` text containers for every card, with lower text brightness for the less important lines: [app/src/render/bridge.ts](app/src/render/bridge.ts), [app/src/core/cards.ts](app/src/core/cards.ts)
@@ -71,6 +71,8 @@ npx evenhub-simulator "http://127.0.0.1:8787/?token=pick-a-token&cap=100"
 On G2, run `npx evenhub qr --url "http://<your-computer's-ip>:8787/?token=pick-a-token&cap=100"` and scan the code with the Even app.
 
 `./check.sh` runs the type checks, the unit tests, the build, and a walk through the demo path in the official simulator against the Binance demo account.
+
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the type checks, the 144 unit tests and the build on every push; the results are in the repository's Actions tab.
 
 ## Evidence
 
