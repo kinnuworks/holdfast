@@ -98,7 +98,7 @@ describe('the Telegram bot', () => {
   it('on the public demo any chat can try it', async () => {
     const { say, sent } = setup({ demo: true })
     await say(99, '/start')
-    expect(sent().at(-1)!.body.chat_id).toBe(99)
+    expect(String(sent().at(-1)!.body.chat_id)).toBe('99') // Telegram takes the chat id as a number or a string
   })
 })
 
