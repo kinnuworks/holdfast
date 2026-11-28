@@ -76,6 +76,15 @@ On G2, run `npx evenhub qr --url "http://<your-computer's-ip>:8787/?token=pick-a
 
 GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the type checks, the 144 unit tests and the build on every push; the results are in the repository's Actions tab.
 
+### Tests and error handling
+- Stop sizing: the loss if every stop fills never exceeds the cap, no stop sits past liquidation, rounding never adds loss ([plan.test.ts](server/src/holdfast/plan.test.ts)).
+- Speech: number words, prices said in pairs, and refusals for anything unclear: minus signs, cents, percentages, "or", negations ([plan.test.ts](server/src/holdfast/plan.test.ts), [alerts.test.ts](server/src/holdfast/alerts.test.ts), [whisper.test.ts](server/src/whisper.test.ts)).
+- Exchange: request signing checked against Binance's documented example, which stops count as protection, idempotent arming, and re-checking positions before placing ([binance.test.ts](server/src/exchange/binance.test.ts), [session.test.ts](server/src/holdfast/session.test.ts)).
+- Calendar: time zones, recurring meetings, moved and cancelled instances ([calendar.test.ts](server/src/holdfast/calendar.test.ts)).
+- Server hardening: pairing token, rate limit, body limits, demo-host pin ([routes.test.ts](server/src/holdfast/routes.test.ts), [hardening.test.ts](server/src/holdfast/hardening.test.ts), [guard.test.ts](server/src/holdfast/guard.test.ts)).
+- Glasses: every card fits the 576 × 288 display, and the card flow from the meeting card to stops placed, warnings and recaps ([cards.test.ts](app/src/core/cards.test.ts), [controller.test.ts](app/src/core/controller.test.ts)).
+- Errors reach the glasses as words, not silence: a cap that can't be honoured shows NOT PLACED with the reason, an exchange failure shows CAN'T REACH THE EXCHANGE with Binance's own message, and a dropped exchange read gets one retry (orders never do).
+
 ## Evidence
 
 Evidence, stated plainly: no real users yet; it was built for this hackathon. Instead: a back-test on Binance USDⓈ-M mark prices (2025-2026) against an exchange-style margin warning and a fixed distance alert, test orders on a Binance demo account we control, and our own break test of the main claim. Each one reruns from the repo with one command.
