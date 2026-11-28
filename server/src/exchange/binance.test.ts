@@ -26,3 +26,40 @@ describe('retries', () => {
     globalThis.fetch = real
   })
 })
+
+describe('exchange clock', () => {
+  const real = globalThis.fetch
+  const stamp = (url: string) => Number(new URL(url).searchParams.get('timestamp'))
+  it("signs with Binance's clock after a -1021 and sends the rejected request once more", async () => {
+    const urls: string[] = []
+    const server = Date.now() - 4000 // our clock runs 4 s ahead of the exchange
+    globalThis.fetch = (async (u: string) => {
+      urls.push(String(u))
+      if (String(u).includes('/fapi/v1/time')) return new Response(JSON.stringify({ serverTime: server }), { status: 200 })
+      if (urls.filter(x => x.includes('/fapi/v1/algoOrder')).length === 1) {
+        return new Response(JSON.stringify({ code: -1021, msg: "Timestamp for this request was 1000ms ahead of the server's time." }), { status: 400 })
+      }
+      return new Response('{"algoId":1}', { status: 200 })
+    }) as typeof fetch
+    const b = new BinanceFutures({ key: 'k', secret: 's' })
+    // An order rejected for its timestamp never reached the book, so sending it again is safe.
+    expect(await b.signed('POST', '/fapi/v1/algoOrder', { symbol: 'ETHUSDT' })).toEqual({ algoId: 1 })
+    const signed = urls.filter(x => x.includes('/fapi/v1/algoOrder'))
+    expect(signed).toHaveLength(2)
+    expect(Math.abs(stamp(signed[1]) - server)).toBeLessThan(1500)
+    globalThis.fetch = real
+  })
+  it('keeps using the measured offset after a sync', async () => {
+    const urls: string[] = []
+    const server = Date.now() + 3000
+    globalThis.fetch = (async (u: string) => {
+      urls.push(String(u))
+      return new Response(String(u).includes('/fapi/v1/time') ? JSON.stringify({ serverTime: server }) : '[]', { status: 200 })
+    }) as typeof fetch
+    const b = new BinanceFutures({ key: 'k', secret: 's' })
+    await b.syncTime()
+    await b.signed('GET', '/fapi/v3/positionRisk')
+    expect(Math.abs(stamp(urls[1]) - server)).toBeLessThan(1500)
+    globalThis.fetch = real
+  })
+})
