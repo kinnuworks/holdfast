@@ -84,6 +84,17 @@ describe('demo reset', () => {
     expect(await s.resetDemo()).toBe(1)
     expect(ex.algos.map(a => a.clientAlgoId)).toEqual(['x'])
   })
+  it('keeps cancelling the other stops when one cancel fails', async () => {
+    const ex = new TestExchange()
+    const s = new Session(ex, async () => filters)
+    ex.algos.push({ ...ex.algos[0], algoId: 901, clientAlgoId: 'hf-old-ETHUSDT', createTime: 0 } as never,
+      { ...ex.algos[0], algoId: 902, clientAlgoId: 'hf-old-BTCUSDT', createTime: 0 } as never)
+    const cancel = ex.cancelAlgo.bind(ex)
+    ex.cancelAlgo = async (id: number) => { if (id === 901) throw new Error('Binance: -1021'); return cancel(id) }
+    expect(await s.resetDemo()).toBe(1)
+    expect(ex.algos.map(a => a.algoId)).toContain(901)
+    expect(ex.algos.map(a => a.algoId)).not.toContain(902)
+  })
 })
 
 describe('recap', () => {
