@@ -176,3 +176,31 @@ describe('a fired alert while the ALERT SET card is up', () => {
     expect(ctl.view.kind).toBe('alertFired')
   })
 })
+
+describe('quiet in the meeting, even when the network blips', () => {
+  it('a failed background poll leaves the card as it is', async () => {
+    const { api } = fakeApi({ watch: async () => { throw new Error('fetch failed') } })
+    const ctl = new Controller(api, () => {}, { typed: async () => '', store: memStore(), now: () => new Date('2026-11-30T08:25:00Z') })
+    await ctl.start()
+    expect(ctl.view.kind).toBe('idle')
+    await ctl.tick()
+    expect(ctl.view.kind).toBe('idle')
+  })
+  it('a recap that fails to load is tried again on the next tick', async () => {
+    let fail = true
+    const { api } = fakeApi()
+    const recap = api.recap.bind(api)
+    api.recap = (async (...a: Parameters<Api['recap']>) => { if (fail) throw new Error('fetch failed'); return recap(...a) }) as Api['recap']
+    let t = new Date('2026-11-30T08:25:00Z')
+    const ctl = new Controller(api, () => {}, { typed: async () => 'cap my loss at 300', store: memStore(), now: () => t })
+    await ctl.start()
+    await ctl.onInput({ kind: 'long', source: 'ring' })
+    await ctl.onInput({ kind: 'tap', source: 'ring' })
+    t = new Date('2026-11-30T09:31:00Z')
+    await ctl.tick()
+    expect(ctl.view.kind).toBe('armed')
+    fail = false
+    await ctl.tick()
+    expect(ctl.view.kind).toBe('recap')
+  })
+})

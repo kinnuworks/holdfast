@@ -82,3 +82,44 @@ describe('stops clamped at liquidation', () => {
     for (const line of body.split('\n')) expect(line.length).toBeLessThanOrEqual(45)
   })
 })
+
+describe('the read-back never hides a stop the tap places', () => {
+  const line = (symbol: string, lossAtStop: number) => ({ symbol, side: 1 as const, action: 'place' as const, stop: 100, lossAtStop })
+  it('names every stop beyond the third', () => {
+    const body = render({ kind: 'readback', plan: { ok: true, cap: 500, totalLoss: 500, lines: [
+      line('ETHUSDT', 100), line('BTCUSDT', 100), line('SOLUSDT', 100), line('BNBUSDT', 100), line('XRPUSDT', 100),
+    ] } }).boxes[1].text
+    expect(body).toContain('+3 more stops: SOL, BNB, XRP')
+    expect(body.split('\n').length).toBeLessThanOrEqual(5)
+  })
+  it('shows cents when rounded losses would add up past the cap', () => {
+    const body = render({ kind: 'readback', plan: { ok: true, cap: 100, totalLoss: 100, lines: [line('ETHUSDT', 50.5), line('BTCUSDT', 49.5)] } }).boxes[1].text
+    expect(body).toContain('-$50.50')
+    expect(body).toContain('-$49.50')
+  })
+})
+
+describe('every position already stopped', () => {
+  it('says so instead of offering the usual cap', () => {
+    const foot = render({ kind: 'idle', now, lastCap: 100, meeting: null, positions: [
+      { symbol: 'ETHUSDT', side: 1, qty: 1, mark: 1670, liq: 1596, tickSize: 0.01, existingStop: 1610 },
+    ] }).boxes[2]?.text ?? ''
+    expect(foot).toContain('All positions have stops')
+    expect(foot).not.toContain('Tap: use')
+  })
+})
+
+describe('errors in plain words', () => {
+  const card = (message: string) => render({ kind: 'error', message }).boxes.map(b => b.text).join('\n')
+  it('a clock error is not an API dump', () => {
+    const t = card("Binance /fapi/v3/positionRisk: -1021 Timestamp for this request was 1000ms ahead of the server's time.")
+    expect(t).not.toContain('/fapi/')
+    expect(t).toContain('clock')
+  })
+  it('names the real cause instead of always blaming the exchange', () => {
+    expect(card('not paired')).toContain('NOT PAIRED')
+    expect(card('Too many requests')).toContain('BUSY')
+    expect(card('Failed to fetch')).toContain('OFFLINE')
+    expect(card('Binance /fapi/v1/algoOrder: -2019 Margin is insufficient.')).toContain('Margin is insufficient.')
+  })
+})
