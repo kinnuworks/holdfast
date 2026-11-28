@@ -19,9 +19,17 @@ if (token !== undefined && token.length < 16) throw new Error('HOLDFAST_TOKEN mu
 const hasKey = !!(process.env.BINANCE_FUTURES_TESTNET_API_KEY && process.env.BINANCE_FUTURES_TESTNET_SECRET)
 if (!hasKey) console.warn('No Binance demo key: /api/hf answers 503 until BINANCE_FUTURES_TESTNET_API_KEY and _SECRET are set')
 const base = checkExchangeBase(process.env.BINANCE_FUTURES_BASE, process.env)
-const session = hasKey ? new Session(new BinanceFutures({
+const exchange = hasKey ? new BinanceFutures({
   key: process.env.BINANCE_FUTURES_TESTNET_API_KEY!, secret: process.env.BINANCE_FUTURES_TESTNET_SECRET!, base,
-}), () => loadFilters(base)) : null
+}) : null
+const session = exchange ? new Session(exchange, () => loadFilters(base)) : null
+// Our host's clock can run ahead of Binance's, and Binance refuses any request stamped more than a second ahead (-1021).
+// Measure the offset at start and every five minutes; a -1021 also triggers a resync and one resend.
+if (exchange) {
+  const sync = () => exchange.syncTime().then(ms => console.log(`binance clock offset ${ms} ms`), e => console.error(`binance clock sync: ${e.message}`))
+  sync()
+  setInterval(sync, 5 * 60_000).unref()
+}
 
 // Telegram is optional: with a bot token and the owner's chat id, warnings and the recap also go there.
 const tgToken = process.env.TELEGRAM_BOT_TOKEN, chatId = process.env.TELEGRAM_CHAT_ID

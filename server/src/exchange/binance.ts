@@ -25,11 +25,33 @@ export class BinanceFutures {
     return new BinanceFutures({ key: env.BINANCE_FUTURES_TESTNET_API_KEY ?? '', secret: env.BINANCE_FUTURES_TESTNET_SECRET ?? '', base: env.BINANCE_FUTURES_BASE })
   }
 
-  /** Reads get one retry after a dropped connection; orders and cancels never do (sending one twice is worse than failing loudly). */
+  /** Milliseconds to add to our clock to get Binance's (measured by syncTime). */
+  private offset = 0
+
+  /** Measures our clock against Binance's: a host whose clock runs fast gets every signed request refused (-1021). */
+  async syncTime(): Promise<number> {
+    const t0 = Date.now()
+    const res = await fetch(`${this.base}/fapi/v1/time`)
+    const t1 = Date.now()
+    const { serverTime } = await res.json() as { serverTime: number }
+    if (!Number.isFinite(serverTime)) throw new Error('Binance /fapi/v1/time: no serverTime')
+    this.offset = serverTime - Math.round((t0 + t1) / 2)
+    return this.offset
+  }
+
+  /**
+   * Reads get one retry after a dropped connection; orders and cancels never do (sending one twice is worse than
+   * failing loudly). The one exception is -1021: Binance refused the request for its timestamp before acting on it,
+   * so after resyncing the clock it is sent once more, orders included.
+   */
   async signed<T>(method: 'GET' | 'POST' | 'DELETE', path: string, params: Record<string, string | number | boolean | undefined> = {}): Promise<T> {
     try {
       return await this.signedOnce<T>(method, path, params)
     } catch (e) {
+      if (e instanceof BinanceError && e.code === -1021) {
+        await this.syncTime()
+        return this.signedOnce<T>(method, path, params)
+      }
       if (method !== 'GET' || e instanceof BinanceError) throw e
       await new Promise(r => setTimeout(r, 400))
       return this.signedOnce<T>(method, path, params)
@@ -40,7 +62,7 @@ export class BinanceFutures {
     const q = new URLSearchParams()
     for (const [k, v] of Object.entries(params)) if (v !== undefined) q.set(k, String(v))
     q.set('recvWindow', String(this.cfg.recvWindow ?? 5000))
-    q.set('timestamp', String(Date.now()))
+    q.set('timestamp', String(Date.now() + this.offset - 250)) // a little behind Binance's clock, never ahead of it
     const query = q.toString()
     const url = `${this.base}${path}?${query}&signature=${sign(query, this.cfg.secret)}`
     const res = await fetch(url, { method, headers: { 'X-MBX-APIKEY': this.cfg.key } })
