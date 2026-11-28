@@ -11,9 +11,16 @@
     "build": "npm run build -w app && npm run build -w server",
     "start": "npm run start -w server",
     "typecheck": "npm run typecheck -w app && npm run typecheck -w server",
-    "test": "npm test -w app && npm test -w server"
+    "test": "npm test -w app && npm test -w server",
+    "lint": "eslint app/src server/src"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "typescript-eslint": "^8.74.0"
   }
 }

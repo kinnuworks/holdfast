@@ -10,6 +10,7 @@ cd "$(dirname "$0")"
 
 mkdir -p .kit/logs
 echo "== typecheck"; npm run -s typecheck > .kit/logs/check-typecheck.log 2>&1 || { tail -30 .kit/logs/check-typecheck.log; exit 1; }
+echo "== lint"; npm run -s lint > .kit/logs/check-lint.log 2>&1 || { tail -30 .kit/logs/check-lint.log; exit 1; }
 echo "== unit tests"; npm test -s > .kit/logs/check-test.log 2>&1 || { tail -40 .kit/logs/check-test.log; exit 1; }
 echo "== build"; npm run -s build > .kit/logs/check-build.log 2>&1 || { tail -30 .kit/logs/check-build.log; exit 1; }
 # The glasses app in the official Even Hub simulator, driven through its automation API.
