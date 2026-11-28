@@ -1,6 +1,6 @@
 # Holdfast
 
-Five minutes before a meeting, your Even G2 glasses show who you're meeting and which trade has no stop. Hold the ring, say "cap my loss at one hundred", tap once, and the stops are resting on Binance.
+Five minutes before a meeting, your Even G2 glasses show who you're meeting, each position's open PnL, and which trade has no stop. Hold the ring, say "cap my loss at one hundred", tap once, and the stops are resting on Binance.
 
 It needs the glasses because the moment comes in a corridor on the way into a room, where you can't stop to unlock a phone and open an exchange app. The glasses show one card and the ring confirms it.
 
@@ -13,8 +13,10 @@ Live preview: https://holdfast-production-2a619835.up.railway.app (the same glas
 2. The card shows the next meeting and the demo account's open positions.
 3. Press and hold "Hold to speak", say a cap such as "cap my loss at one hundred", and let go (or press Tap to use the $100 cap). Press Tap on the read-back: the stops go to Binance's demo exchange and the card shows their order IDs.
 
-## Who it's for
+## Who it's for, and why now
 Crypto futures traders who hold leveraged positions through a working day. Crypto prop-firm traders are the sharpest case: HyroTrader runs all trading on demo accounts with real exchange data and lets traders create their own API key on their Bybit demo account, so a demo account is the account they're judged on. Drawdown guards for prop-firm accounts already sell on the MQL5 Market for MetaTrader (for example Prop Firm Risk Guardian PRO, a paid edition). Holdfast runs on Binance today; Bybit is the next exchange.
+
+Why now: G2 puts a private display in everyday eyewear with an open SDK, and since December 2025 Binance runs stop orders on its own Algo Service, so a stop set from the glasses rests on the exchange. The glasses app itself can be suspended in the background, which is why nothing depends on it staying open.
 
 ## How it works
 The server reads your next meeting from a private iCal link, and your open positions and resting stops from Binance USDⓈ-M futures. The glasses show the meeting, each position, and which one has no stop.
