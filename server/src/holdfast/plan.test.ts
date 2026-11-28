@@ -132,3 +132,16 @@ describe('misreads from bug check 2 (Field watch, 6590a56): read right or refuse
     expect(parseAmount('ten k')).toBe(10_000)
   })
 })
+
+describe('cap safety (hostile review, 2026-11-29)', () => {
+  it('refuses when existing stops already risk more than the cap, even with every position stopped', () => {
+    const plan = buildPlan([btc], 50)
+    expect(plan.ok).toBe(false)
+    if (!plan.ok) expect(plan.reason).toMatch(/already risk \$102/)
+  })
+  it('says every position already has a stop instead of offering a plan that places nothing', () => {
+    const plan = buildPlan([btc], 300)
+    expect(plan.ok).toBe(false)
+    if (!plan.ok) expect(plan.reason).toMatch(/already has a stop/)
+  })
+})
