@@ -1,3 +1,4 @@
+import type { Bot } from './bot.js'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { parseAlert, type Alerts } from './alerts.js'
@@ -156,9 +157,9 @@ export function holdfastRoutes(d: HoldfastDeps) {
   return r
 }
 
-export type TelegramDeps = { tg: Telegram; chatId: string; secret: string; session: Session | null; now?: () => number }
+export type TelegramDeps = { tg: Telegram; chatId: string; secret: string; session: Session | null; now?: () => number; bot?: Bot; demo?: boolean }
 
-/** Telegram's webhook: only the owner's chat, only with the secret header, only the "close half" button. */
+/** Telegram's webhook: only with the secret header; the owner's chat (any chat on the public demo); the bot's commands and buttons. */
 export function telegramRoutes(d: TelegramDeps) {
   const r = new Hono()
   const last = new Map<string, number>()
@@ -166,8 +167,15 @@ export function telegramRoutes(d: TelegramDeps) {
   r.post('/webhook', bodyLimit({ maxSize: 64_000 }), async c => {
     if (c.req.header('X-Telegram-Bot-Api-Secret-Token') !== d.secret) return c.json({ ok: false }, 401)
     const u = await c.req.json<Update>()
+    // Owner's chat only, except on the public demo account, where any chat can try it.
+    const allowed = (chat: number) => String(chat) === d.chatId || !!d.demo
+    if (u.message?.text && d.bot) {
+      if (allowed(u.message.chat.id)) await d.bot.onMessage(String(u.message.chat.id), u.message.text).catch(e => console.error(`telegram bot: ${e.message}`))
+      return c.json({ ok: true })
+    }
     const q = u.callback_query
-    if (!q?.message || String(q.message.chat.id) !== d.chatId) return c.json({ ok: true }) // anyone else: ignored
+    if (!q?.message || !allowed(q.message.chat.id)) return c.json({ ok: true }) // anyone else: ignored
+    if (d.bot && await d.bot.onButton(String(q.message.chat.id), q.message.message_id, q.id, q.data ?? '').catch(e => { console.error(`telegram bot: ${e.message}`); return true })) return c.json({ ok: true })
     const m = /^half:([A-Z0-9]{2,20})$/.exec(q.data ?? '')
     if (!m || !d.session) { await d.tg.answer(q.id, 'Nothing to do'); return c.json({ ok: true }) }
     const symbol = m[1]
@@ -176,7 +184,7 @@ export function telegramRoutes(d: TelegramDeps) {
     try {
       const r2 = await d.session.closeHalf(symbol)
       await d.tg.answer(q.id, 'Closed half')
-      await d.tg.edit(d.chatId, q.message.message_id, `Holdfast: closed half of ${symbol.replace(/USDT$/, '')}: ${r2.executedQty} at ${r2.avgPrice}, order #${r2.orderId}. The rest keeps its stop.`)
+      await d.tg.edit(String(q.message.chat.id), q.message.message_id, `Holdfast: closed half of ${symbol.replace(/USDT$/, '')}: ${r2.executedQty} at ${r2.avgPrice}, order #${r2.orderId}. The rest keeps its stop.`)
     } catch (e) {
       await d.tg.answer(q.id, `Not done: ${(e as Error).message}`.slice(0, 190))
     }

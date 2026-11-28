@@ -27,8 +27,15 @@ export class Telegram {
     })
   }
 
-  edit(chatId: string, messageId: number, text: string) {
-    return this.call('editMessageText', { chat_id: chatId, message_id: messageId, text })
+  edit(chatId: string, messageId: number, text: string, buttons: Button[] = []) {
+    return this.call('editMessageText', {
+      chat_id: chatId, message_id: messageId, text,
+      ...(buttons.length ? { reply_markup: { inline_keyboard: [buttons.map(b => ({ text: b.text, callback_data: b.data }))] } } : {}),
+    })
+  }
+
+  setCommands(commands: { command: string; description: string }[]) {
+    return this.call('setMyCommands', { commands })
   }
 
   answer(callbackId: string, text: string) {

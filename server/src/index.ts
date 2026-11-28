@@ -8,6 +8,8 @@ import { Alerts } from './holdfast/alerts.js'
 import { checkExchangeBase } from './holdfast/guard.js'
 import { closedMarkCloses, loadFilters } from './holdfast/market.js'
 import { Notifier } from './holdfast/notifier.js'
+import { Bot } from './holdfast/bot.js'
+import { fetchIcs, upcomingMeetings } from './holdfast/calendar.js'
 import { Telegram } from './holdfast/telegram.js'
 import { createHash } from 'node:crypto'
 import { Session } from './holdfast/session.js'
@@ -36,22 +38,41 @@ const tgToken = process.env.TELEGRAM_BOT_TOKEN, chatId = process.env.TELEGRAM_CH
 const tg = tgToken && chatId && session ? new Telegram(tgToken) : null
 const tgSecret = tgToken ? createHash('sha256').update(`holdfast-webhook:${tgToken}`).digest('hex').slice(0, 48) : ''
 const alerts = new Alerts()
-const notifier = tg && session ? new Notifier(session, tg, chatId!, s => closedMarkCloses(s, 6, base), () => Date.now(), alerts) : null
+const demo = process.env.HOLDFAST_DEMO === '1'
+const icsUrl = process.env.HOLDFAST_ICS_URL
+const nextMeeting = async (from = Date.now()) => icsUrl ? upcomingMeetings(await fetchIcs(icsUrl), new Date(from))[0] ?? null : null
+let notifier: Notifier | null = null
+const bot = tg && session ? new Bot({
+  tg, session, ownerChat: chatId!, demo, alerts, defaultCap: Number(process.env.HOLDFAST_DEMO_CAP ?? 100),
+  meeting: () => nextMeeting(),
+  closes: s => closedMarkCloses(s, 6, base),
+  symbols: async () => new Set(Object.keys(await loadFilters(base))),
+  // After stops are placed from Telegram, the recap follows the meeting they were placed for.
+  onArmed: async a => {
+    const next = await nextMeeting(Date.now() - 5 * 60_000)
+    if (notifier && next && next.start.getTime() - Date.now() < 90 * 60_000) notifier.armedFor({ at: Date.now(), until: next.end.getTime(), symbols: a.symbols, cap: a.cap })
+  },
+}) : null
+notifier = tg && session ? new Notifier(session, tg, chatId!, s => closedMarkCloses(s, 6, base), () => Date.now(), alerts, bot ?? undefined) : null
 
 const app = buildApp({
   session,
   token,
-  icsUrl: process.env.HOLDFAST_ICS_URL,
-  demo: process.env.HOLDFAST_DEMO === '1',
+  icsUrl,
+  demo,
   closes: s => closedMarkCloses(s, 6, base),
   transcribe: transcribePcm,
   alerts,
   symbols: async () => new Set(Object.keys(await loadFilters(base))),
   ...(notifier ? { notifier } : {}),
-}, tg && chatId ? { tg, chatId, secret: tgSecret, session } : undefined)
+}, tg && chatId ? { tg, chatId, secret: tgSecret, session, demo, ...(bot ? { bot } : {}) } : undefined)
 
 if (tg && notifier && process.env.PUBLIC_URL) {
   tg.setWebhook(`${process.env.PUBLIC_URL}/tg/webhook`, tgSecret).then(() => console.log('telegram webhook set'), e => console.error(`telegram webhook: ${e.message}`))
+  tg.setCommands([
+    { command: 'status', description: 'Your next meeting and every position, with its stop' },
+    { command: 'start', description: 'The card and how to say a cap or an alert' },
+  ]).catch(e => console.error(`telegram commands: ${e.message}`))
   setInterval(() => { notifier.tick().catch(e => console.error(`telegram notifier: ${e.message}`)) }, 30_000)
 }
 
