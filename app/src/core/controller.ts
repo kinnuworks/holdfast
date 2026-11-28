@@ -44,13 +44,15 @@ export class Controller {
     await this.refresh()
   }
 
-  async refresh() {
+  /** Quiet refreshes (from the timer) leave the card alone on failure and let the caller retry. */
+  async refresh(quiet = false) {
     try {
       const s = await this.api.state()
       this.meetingEnd = s.meeting ? new Date(s.meeting.end) : null
       this.positionsHeld = new Set(s.positions.map(p => p.symbol))
       this.set({ kind: 'idle', meeting: s.meeting, positions: s.positions, now: this.now(), lastCap: this.lastCap })
     } catch (e) {
+      if (quiet) throw e
       this.set({ kind: 'error', message: (e as Error).message })
     }
   }
@@ -63,8 +65,8 @@ export class Controller {
       // Once the meeting the stops were armed for is over, say what happened while away.
       if (this.armed && this.now() >= this.armed.until) {
         const a = this.armed
-        this.armed = null
         const recap = await this.api.recap(a.at.getTime(), a.symbols)
+        this.armed = null // only once the recap is in hand, so a failed load is tried again
         this.set({ kind: 'recap', from: a.at, to: this.now(), recap, cap: a.cap })
         return
       }
@@ -76,9 +78,10 @@ export class Controller {
         this.shownAlerts.add(fresh.id)
         this.set({ kind: 'alertFired', alert: fresh, holding: this.positionsHeld.has(fresh.symbol) })
       }
-      else if (this.view.kind === 'idle') await this.refresh()
+      else if (this.view.kind === 'idle') await this.refresh(true)
     } catch (e) {
-      this.set({ kind: 'error', message: (e as Error).message })
+      // A background poll that fails must not interrupt the meeting: the card stays and the next tick tries again.
+      console.warn(`holdfast poll: ${(e as Error).message}`)
     }
   }
 

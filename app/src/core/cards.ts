@@ -64,12 +64,24 @@ export function totalPnlLine(ps: Position[]): string | null {
   return `Open PnL ${signed(ps.reduce((n, p) => n + (p.pnl ?? 0), 0))}`
 }
 
+/** The cause of an error in a few plain words, with Binance's own reason but not its API path or code. */
+export function errorWords(message: string): { head: string; body: string } {
+  if (/-1021|timestamp for this request/i.test(message)) return { head: 'EXCHANGE CLOCK', body: "Our clock and Binance's drifted apart.\nIt resyncs by itself." }
+  if (/not paired|\b401\b|unauthori[sz]ed/i.test(message)) return { head: 'NOT PAIRED', body: 'Open the Holdfast link again\nto pair this device.' }
+  if (/too many|\b429\b/i.test(message)) return { head: 'BUSY', body: 'Too many requests.\nWait a minute.' }
+  if (/failed to fetch|fetch failed|network|load failed/i.test(message)) return { head: 'OFFLINE', body: 'No connection to the Holdfast server.' }
+  if (/calendar|\bics\b/i.test(message)) return { head: "CAN'T READ YOUR CALENDAR", body: message.slice(0, 160) }
+  return { head: "CAN'T REACH THE EXCHANGE", body: message.replace(/^Binance\s+\/\S+:\s*(-?\d+\s+)?/, '').slice(0, 160) }
+}
+
 export function render(v: View): Screen {
   switch (v.kind) {
     case 'loading':
       return card('HOLDFAST', 'Reading your positions...', '')
-    case 'error':
-      return card("CAN'T REACH THE EXCHANGE", v.message.slice(0, 160), 'Tap to try again')
+    case 'error': {
+      const e = errorWords(v.message)
+      return card(e.head, e.body, 'Tap to try again')
+    }
     case 'idle': {
       let head = 'NO MEETING IN THE NEXT 24 H'
       if (v.meeting) {
