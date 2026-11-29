@@ -145,3 +145,13 @@ describe('cap safety (hostile review, 2026-11-29)', () => {
     if (!plan.ok) expect(plan.reason).toMatch(/already has a stop/)
   })
 })
+
+describe('bug check 3: numbers that only look like amounts', () => {
+  it.each(['cap my loss at 1,00', 'cap my loss at 10,0000', 'cap my loss at 100000000000000000000000'])('refuses %s', said => {
+    expect(parseSpokenPlan(said)).toHaveProperty('error')
+  })
+  it('still reads thousands separators', () => {
+    expect(parseSpokenPlan('cap my loss at 1,200')).toEqual({ cap: 1200 })
+    expect(parseSpokenPlan('cap my loss at $12,500')).toEqual({ cap: 12500 })
+  })
+})

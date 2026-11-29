@@ -54,3 +54,16 @@ describe('request checks', () => {
     expect((await post('/plan', { transcript: 'x'.repeat(20_000) })).status).toBe(413)
   })
 })
+
+describe('bug check 3 (Field watch, a2c4e6d): the rate limit can\'t be dodged with a forged header', () => {
+  it('counts by the address the proxy saw (the last X-Forwarded-For value), not one the caller wrote', async () => {
+    const session = { snapshot: async () => [] } as unknown as Session
+    const app = buildApp({ session, token: 'a-long-enough-token', closes: async () => [] })
+    let limited = 0
+    for (let i = 0; i < 130; i++) {
+      const r = await app.request('/api/hf/config', { headers: { Authorization: 'Bearer a-long-enough-token', 'X-Forwarded-For': `10.0.0.${i}, 203.0.113.7` } })
+      if (r.status === 429) limited++
+    }
+    expect(limited).toBeGreaterThan(0)
+  })
+})
