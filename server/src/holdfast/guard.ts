@@ -47,7 +47,11 @@ export function checkExchangeBase(base: string | undefined, env: Record<string, 
   return b
 }
 
-/** The caller's address as our proxy saw it: the last X-Forwarded-For value. Earlier values are whatever the caller sent. */
-export function clientAddress(xff: string | undefined): string {
-  return (xff ?? '').split(',').map(v => v.trim()).filter(Boolean).at(-1) ?? 'local'
+/**
+ * The caller's address as our proxy saw it. Railway's proxy replaces X-Real-IP and X-Forwarded-For with the
+ * connection's address ([client, edge hop]; the hop changes per request), so X-Real-IP comes first, then the first
+ * forwarded-for value. Without a proxy in front, both headers are whatever the caller sent.
+ */
+export function clientAddress(realIp: string | undefined, xff: string | undefined): string {
+  return realIp?.trim() || (xff ?? '').split(',').map(v => v.trim()).find(Boolean) || 'local'
 }

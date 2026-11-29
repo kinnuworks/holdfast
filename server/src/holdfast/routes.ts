@@ -42,7 +42,7 @@ export function holdfastRoutes(d: HoldfastDeps) {
     if (!d.token) return c.json({ error: 'server has no pairing token set (HOLDFAST_TOKEN)' }, 503)
     const auth = c.req.header('Authorization') ?? ''
     if (!tokenMatches(auth.startsWith('Bearer ') ? auth.slice(7) : undefined, d.token)) return c.json({ error: 'not paired' }, 401)
-    const ip = clientAddress(c.req.header('x-forwarded-for'))
+    const ip = clientAddress(c.req.header('x-real-ip'), c.req.header('x-forwarded-for'))
     if (!limiter.allow(ip)) return c.json({ error: 'too many requests; try again in a minute' }, 429)
     if (!d.session && !c.req.path.endsWith('/stt')) return c.json({ error: 'no exchange key on the server (BINANCE_FUTURES_TESTNET_API_KEY)' }, 503)
     await next()
