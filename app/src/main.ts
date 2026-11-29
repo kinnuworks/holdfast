@@ -102,17 +102,21 @@ if (bridge && previewState) {
   const typed = async () => window.prompt('No microphone here, so type what you would say, e.g. "cap my loss at one hundred"')
   const api = new Api(server, token ?? '')
   const ctl = new Controller(api, s => out.render(checked(s)), { typed, store: webStore, ...(WebMic.available() ? { mic: new WebMic() } : {}) })
-  // On the public demo account every visit starts from an unprotected position.
-  const demo = await api.config().then(c => c.demo, () => false)
-  if (demo) {
-    await api.resetDemo().catch(e => console.error('demo reset failed', e))
-    out.setNote('Live on our Binance demo account (demo money): the stops you place are real orders on Binance\'s demo exchange. The meeting comes from a sample calendar.')
-  }
   out.setInputHandler(input => {
     console.log(`INPUT ${input.kind} ${input.source}`)
     void ctl.onInput(input)
   })
-  await ctl.start()
+  // The card goes up straight away; on the public demo account the old stops are cleared alongside,
+  // and the card is read again if any were, so every visit still starts from an unprotected position.
+  const started = ctl.start()
+  const demo = await api.config().then(c => c.demo, () => false)
+  if (demo) {
+    out.setNote('Live on our Binance demo account (demo money): the stops you place are real orders on Binance\'s demo exchange. The meeting comes from a sample calendar.')
+    const removed = await api.resetDemo().then(r => r.removed, e => { console.error('demo reset failed', e); return 0 })
+    await started
+    if (removed > 0 && ctl.view.kind === 'idle') await ctl.refresh()
+  }
+  await started
   setInterval(() => void ctl.tick(), WATCH_EVERY_MS)
   console.log('APP_READY web')
 }
