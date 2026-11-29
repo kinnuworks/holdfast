@@ -8,7 +8,7 @@ It needs the glasses because the moment comes in a corridor on the way into a ro
 
 Live preview: https://holdfast-production-2a619835.up.railway.app (the same glasses screens in a browser, on our own Binance demo account)
 
-Demo video (2 min 19 s): https://youtu.be/B_iwOShHeM0
+Demo video (2 min 19 s): https://youtu.be/5FNPmbQAjTk
 
 ## Try it in 30 seconds
 1. Open https://holdfast-production-2a619835.up.railway.app. It connects to our Binance demo account by itself.
