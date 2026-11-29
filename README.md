@@ -8,6 +8,8 @@ It needs the glasses because the moment comes in a corridor on the way into a ro
 
 Live preview: https://holdfast-production-2a619835.up.railway.app (the same glasses screens in a browser, on our own Binance demo account)
 
+Demo video (2 min 19 s): https://youtu.be/B_iwOShHeM0
+
 ## Try it in 30 seconds
 1. Open https://holdfast-production-2a619835.up.railway.app. It connects to our Binance demo account by itself.
 2. The card shows the next meeting and the demo account's open positions.
@@ -33,6 +35,14 @@ The stops rest on Binance's own conditional-order service, so they keep working 
 The card also shows each position's open profit and loss from the exchange, and the total. Saying "tell me if ETH drops below sixteen hundred" sets a price alert instead: the server watches the mark price, even with the app closed, and the glasses show it once, with one tap to close half if you hold that coin.
 
 During the meeting the glasses stay quiet. They interrupt only when a position would reach its liquidation price within ten minutes at the current pace, and that card has one action: close half.
+
+## Telegram
+Holdfast also runs in a Telegram chat, through a bot on Telegram's official Bot API ([server/src/holdfast/bot.ts](server/src/holdfast/bot.ts)):
+- Five minutes before a meeting it sends the same card as the glasses (who you're meeting, each position with its PnL, which has no stop) with a "Use your $100 cap" button. The button brings the read-back with Place on Binance and Cancel, and Place answers with the exchange's order IDs.
+- `/status` shows the card at any time. Typing a cap ("cap my loss at 100") or an alert ("tell me if ETH drops below 1600") works like saying it on the glasses, through the same parser, with the same refusals.
+- Liquidation warnings, fired alerts and the recap after the meeting arrive there too, with a Close half button.
+
+Why both: an Even Hub app can only show things while it is the app open on the glasses ("Plugins are foreground-only on the glasses", Even Hub FAQ), while the Even app shows Telegram alerts on G2 (Gizmodo's G2 review), though they can't be answered there. So when Holdfast isn't open, the chat carries the warning to your glasses and phone, and its buttons act on it. On a private setup the bot answers only its owner's chat; on the public demo account any chat can try it.
 
 ## Safety and data
 - Money: Holdfast only places close-only stops (`closePosition`: they can only close a position) and reduce-only market orders, so it can't open or grow a position ([server/src/exchange/binance.ts](server/src/exchange/binance.ts)). Stops trigger on the mark price with Binance's price protection and never sit past the liquidation price ([server/src/holdfast/plan.ts](server/src/holdfast/plan.ts)). A tap arms exactly the plan the glasses read back, and the server checks the positions again before placing anything ([server/src/holdfast/session.ts](server/src/holdfast/session.ts)).
@@ -77,7 +87,7 @@ On G2, run `npx evenhub qr --url "http://<your-computer's-ip>:8787/?token=pick-a
 
 `./check.sh` runs the type checks, the unit tests, the build, and a walk through the demo path in the official simulator against the Binance demo account.
 
-GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the type checks, lint, the 169 unit tests and the build on every push; the results are in the repository's Actions tab.
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the type checks, lint, the 177 unit tests and the build on every push; the results are in the repository's Actions tab.
 
 ### Tests and error handling
 - Stop sizing: the loss if every stop fills never exceeds the cap, no stop sits past liquidation, rounding never adds loss ([plan.test.ts](server/src/holdfast/plan.test.ts)).
