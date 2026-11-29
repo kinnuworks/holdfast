@@ -42,7 +42,7 @@ Holdfast also runs in a Telegram chat, through a bot on Telegram's official Bot 
 - `/status` shows the card at any time. Typing a cap ("cap my loss at 100") or an alert ("tell me if ETH drops below 1600") works like saying it on the glasses, through the same parser, with the same refusals.
 - Liquidation warnings, fired alerts and the recap after the meeting arrive there too, with a Close half button.
 
-Why both: an Even Hub app can only show things while it is the app open on the glasses ("Plugins are foreground-only on the glasses", Even Hub FAQ), while the Even app shows Telegram alerts on G2 (Gizmodo's G2 review), though they can't be answered there. So when Holdfast isn't open, the chat carries the warning to your glasses and phone, and its buttons act on it. On a private setup the bot answers only its owner's chat; on the public demo account any chat can try it.
+Why both: an Even Hub app can only show things while it is the app open on the glasses ("Plugins are foreground-only on the glasses", Even Hub FAQ), while the Even app shows Telegram alerts on G2 (Gizmodo's G2 review), though they can't be answered there. So when Holdfast isn't open, the chat carries the warning to your glasses and phone, and its buttons act on it. On a private setup the bot answers only its owner's chat; on the public demo account any chat will be able to try it once the demo's bot is connected (not yet: its handle goes here then).
 
 ## Safety and data
 - Money: Holdfast only places close-only stops (`closePosition`: they can only close a position) and reduce-only market orders, so it can't open or grow a position ([server/src/exchange/binance.ts](server/src/exchange/binance.ts)). Stops trigger on the mark price with Binance's price protection and never sit past the liquidation price ([server/src/holdfast/plan.ts](server/src/holdfast/plan.ts)). A tap arms exactly the plan the glasses read back, and the server checks the positions again before placing anything ([server/src/holdfast/session.ts](server/src/holdfast/session.ts)).
@@ -138,6 +138,7 @@ Limits, in numbers: zero real users; the warning's hit rate is 86.0% to 88.3% at
 - Everything runs on Binance's demo exchange with demo money, never a live account.
 - Only Binance USDⓈ-M futures in one-way mode. Hedge mode, spot and other exchanges aren't supported yet.
 - It hasn't run on physical G2 glasses yet, only in the official simulator.
+- The Telegram bot is built and tested but not yet connected to the public demo.
 - A stop at the very edge of liquidation can lose to a one-minute crash (back-test: 93 of 175 meeting liquidations reached both prices in the same minute); a cap well under the margin is what protects.
 
 ## Packaged build
