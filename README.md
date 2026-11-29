@@ -99,7 +99,7 @@ On G2, run `npx evenhub qr --url "http://<your-computer's-ip>:8787/?token=pick-a
 
 `./check.sh` runs the type checks, the unit tests, the build, and a walk through the demo path in the official simulator against the Binance demo account.
 
-GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the type checks, lint, the 182 unit tests and the build on every push; the results are in the repository's Actions tab.
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the type checks, lint, the 183 unit tests and the build on every push; the results are in the repository's Actions tab.
 
 ### Tests and error handling
 - Stop sizing: the loss if every stop fills never exceeds the cap, no stop sits past liquidation, rounding never adds loss ([plan.test.ts](server/src/holdfast/plan.test.ts)).
