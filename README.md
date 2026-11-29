@@ -32,6 +32,18 @@ The server splits the cap across your open positions in proportion to their size
 
 The stops rest on Binance's own conditional-order service, so they keep working if the glasses, the phone or our server go away.
 
+This is the whole order Holdfast sends for each stop ([server/src/exchange/binance.ts](server/src/exchange/binance.ts)): a close-only stop-market on the mark price, with Binance's price protection and a fixed client id, so tapping twice can't place it twice.
+
+```ts
+placeCloseStop(o: { symbol: string; positionSide: 1 | -1; trigger: number; clientAlgoId: string }) {
+  return this.signed<AlgoOrder>('POST', '/fapi/v1/algoOrder', {
+    algoType: 'CONDITIONAL', symbol: o.symbol, side: o.positionSide > 0 ? 'SELL' : 'BUY', type: 'STOP_MARKET',
+    triggerPrice: o.trigger, closePosition: 'true', workingType: 'MARK_PRICE', priceProtect: 'true',
+    clientAlgoId: o.clientAlgoId, newOrderRespType: 'RESULT',
+  })
+}
+```
+
 The card also shows each position's open profit and loss from the exchange, and the total. Saying "tell me if ETH drops below sixteen hundred" sets a price alert instead: the server watches the mark price, even with the app closed, and the glasses show it once, with one tap to close half if you hold that coin.
 
 During the meeting the glasses stay quiet. They interrupt only when a position would reach its liquidation price within ten minutes at the current pace, and that card has one action: close half.
