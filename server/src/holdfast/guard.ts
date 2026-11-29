@@ -46,3 +46,8 @@ export function checkExchangeBase(base: string | undefined, env: Record<string, 
   if (b !== DEMO_HOST && env.HOLDFAST_DEMO === '1') throw new Error('the public demo (HOLDFAST_DEMO=1) can only run on the Binance demo host')
   return b
 }
+
+/** The caller's address as our proxy saw it: the last X-Forwarded-For value. Earlier values are whatever the caller sent. */
+export function clientAddress(xff: string | undefined): string {
+  return (xff ?? '').split(',').map(v => v.trim()).filter(Boolean).at(-1) ?? 'local'
+}

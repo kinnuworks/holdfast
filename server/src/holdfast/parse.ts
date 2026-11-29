@@ -18,6 +18,8 @@ type Last = 'none' | 'digits' | 'unit' | 'teen' | 'tens' | 'tensUnit' | 'hundred
  * "one point five thousand" and "100 200" are refused, never read as some number.
  */
 export function parseAmount(text: string): number | null {
+  // A comma must separate thousands ("1,200"); "1,00" or "10,0000" is a mishearing, not an amount.
+  if (/\d,(?!\d{3}(?!\d))/.test(text)) return null
   const t = text.toLowerCase().replace(/[$,]/g, '').replace(/\b(dollars?|bucks|usd|usdt)\b/g, ' ').trim()
   // A loss cap is a positive dollar amount: no signs, cents, percentages or exponents.
   if (/(^|\s)(minus|negative)\b|-\s*\d|\b(cents?|percent|per\s*cent)\b|%|\d\s*e\s*\d/.test(t)) return null
@@ -58,7 +60,8 @@ export function parseAmount(text: string): number | null {
   // Whatever follows the amount must be filler: "or two hundred", "on each position", "point five" are refused.
   if (!seen || !words.slice(i).every(w => FILLER.has(w))) return null
   const amount = total + current
-  return Number.isFinite(amount) ? amount : null
+  // Nobody caps a loss at more than a billion dollars: a number that long was misheard.
+  return Number.isFinite(amount) && amount <= 1e9 ? amount : null
 }
 
 export type SpokenPlan = { cap: number } | { error: string }
