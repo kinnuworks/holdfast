@@ -83,6 +83,12 @@ app.use('/*', async (c, next) => {
   if (c.req.path.split('/').some(seg => seg.startsWith('.'))) return c.notFound()
   await next()
 })
+// Pages are always checked again, so a deploy reaches every visitor; hashed build files never change, so they cache.
+app.use('/*', async (c, next) => {
+  await next()
+  if (c.req.path.startsWith('/api/') || c.req.path.startsWith('/tg/')) return
+  c.header('Cache-Control', c.req.path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache')
+})
 app.use('/*', serveStatic({ root: relative(process.cwd(), appDist) || '.' }))
 
 // Load the speech model now so the first spoken plan doesn't wait for it.
