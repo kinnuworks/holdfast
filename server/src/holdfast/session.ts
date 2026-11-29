@@ -122,7 +122,18 @@ export class Session {
   }
 
   /** Places the plan's new stops. Same planId twice places nothing new (client ids are fixed). */
-  async arm(planId: string): Promise<{ placed: AlgoOrder[]; kept: string[]; cap: number; symbols: string[] }> {
+  /** Arms in flight, by plan: a second tap while the first is placing joins it instead of placing again. */
+  private arming = new Map<string, Promise<{ placed: AlgoOrder[]; kept: string[]; cap: number; symbols: string[] }>>()
+
+  arm(planId: string): Promise<{ placed: AlgoOrder[]; kept: string[]; cap: number; symbols: string[] }> {
+    const inFlight = this.arming.get(planId)
+    if (inFlight) return inFlight
+    const run = this.armOnce(planId).finally(() => this.arming.delete(planId))
+    this.arming.set(planId, run)
+    return run
+  }
+
+  private async armOnce(planId: string): Promise<{ placed: AlgoOrder[]; kept: string[]; cap: number; symbols: string[] }> {
     const s = this.plans.get(planId)
     if (!s) throw new Error('That plan is gone. Ask for a new one.')
     if (this.now() > s.expires) { this.plans.delete(planId); throw new Error('That plan is more than two minutes old. Prices moved; ask for a new one.') }
