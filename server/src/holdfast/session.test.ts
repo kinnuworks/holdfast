@@ -105,3 +105,22 @@ describe('recap', () => {
     expect(r.positions.map(p => p.symbol)).toEqual(['ETHUSDT', 'BTCUSDT'])
   })
 })
+
+describe('final bug check (Field watch, 2b96b0a): arming the same plan twice at once', () => {
+  it('places each stop once, and both calls get the same result', async () => {
+    // Like Binance: each read is a fresh copy, and placing an order takes a moment.
+    class SlowExchange extends TestExchange {
+      async openAlgoOrders() { return [...this.algos] }
+      async placeCloseStop(o: { symbol: string; positionSide: 1 | -1; trigger: number; clientAlgoId: string }) {
+        await new Promise(r => setTimeout(r, 20))
+        return super.placeCloseStop(o)
+      }
+    }
+    const ex = new SlowExchange()
+    const s = new Session(ex, async () => filters)
+    const { planId } = await s.propose(300)
+    const [a, b] = await Promise.all([s.arm(planId!), s.arm(planId!)])
+    expect(ex.placedCount).toBe(1)
+    expect(a.placed.map(p => p.algoId)).toEqual(b.placed.map(p => p.algoId))
+  })
+})
